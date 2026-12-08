@@ -1,0 +1,2189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AGRO-SMART PM & MEAL System | LVIA – AICS AID 012544/01/4</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom scrollbar for horizontal mobile nav */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Print styling for Executive Summary PDF export */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .print-shadow-none {
+        box-shadow: none !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container (Replaces alert) -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none no-print"></div>
+
+  <!-- Confirmation Modal (Replaces confirm) -->
+  <div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+      <div class="flex items-start gap-3">
+        <div class="p-2.5 bg-amber-100 text-amber-700 rounded-xl shrink-0">
+          <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h3 id="confirm-title" class="text-lg font-bold text-slate-900">Confirm Action</h3>
+          <p id="confirm-message" class="text-sm text-slate-600 mt-1">Are you sure you want to proceed?</p>
+        </div>
+      </div>
+      <div class="mt-6 flex justify-end gap-3">
+        <button id="confirm-cancel-btn" class="px-4 py-2.5 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition">Cancel</button>
+        <button id="confirm-ok-btn" class="px-4 py-2.5 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Institutional Header -->
+  <header class="bg-gradient-to-r from-brand-900 via-brand-800 to-slate-900 text-white shadow-md no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <!-- Project Title & Metadata -->
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0 shadow-inner">
+            <i data-lucide="sprout" class="w-7 h-7 text-emerald-300"></i>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 rounded-full">
+                AICS AID 012544/01/4
+              </span>
+              <span class="px-2.5 py-0.5 text-xs font-semibold bg-amber-500/20 text-amber-200 border border-amber-400/30 rounded-full">
+                LVIA &bull; CIHEAM Bari
+              </span>
+            </div>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight mt-1 text-white">
+              AGRO-SMART Project Management & MEAL Portal
+            </h1>
+            <p class="text-xs sm:text-sm text-emerald-100/80 flex flex-wrap items-center gap-x-3 gap-y-1 mt-0.5">
+              <span class="inline-flex items-center gap-1"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-emerald-300"></i> Amibara Woreda, Afar (Sidhafage, Halaydege, Kusra)</span>
+              <span class="hidden sm:inline text-white/30">|</span>
+              <span class="inline-flex items-center gap-1"><i data-lucide="calendar" class="w-3.5 h-3.5 text-emerald-300"></i> 24-Month Initiative</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Role Switcher & Data Backup Controls -->
+        <div class="flex flex-wrap items-center gap-2.5 pt-2 lg:pt-0 border-t border-white/10 lg:border-t-0">
+          <!-- Role Switcher -->
+          <div class="bg-slate-950/40 p-1 rounded-xl border border-white/15 flex items-center w-full sm:w-auto">
+            <button id="role-pm-btn" onclick="switchViewRole('PM')" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 bg-emerald-500 text-white shadow">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+              <span>Project Manager</span>
+            </button>
+            <button id="role-team-btn" onclick="switchViewRole('TEAM')" class="flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 text-slate-300 hover:text-white">
+              <i data-lucide="users" class="w-3.5 h-3.5"></i>
+              <span>Field Team View</span>
+            </button>
+          </div>
+
+          <!-- Backup / Restore / Reset -->
+          <div class="flex items-center gap-1.5">
+            <button onclick="exportBackupJSON()" title="Download JSON Backup" class="px-3 py-2 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-medium border border-white/15 transition inline-flex items-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span class="hidden sm:inline">Backup</span>
+            </button>
+            <label title="Restore JSON Backup" class="px-3 py-2 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-medium border border-white/15 transition inline-flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+              <span class="hidden sm:inline">Restore</span>
+              <input type="file" id="restore-json-input" accept=".json" class="hidden" onchange="importBackupJSON(event)" />
+            </label>
+            <button onclick="confirmResetDemo()" title="Reset Sample Data" class="px-2.5 py-2 bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 rounded-xl text-xs font-medium border border-rose-400/30 transition inline-flex items-center gap-1">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-slate-900/50 border-t border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6">
+        <div id="nav-tabs" class="flex items-center gap-1 overflow-x-auto no-scrollbar py-2">
+          <button data-tab="dashboard" onclick="switchTab('dashboard')" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 bg-white text-brand-900 shadow-xs">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+            <span>1. Dashboard</span>
+          </button>
+          <button data-tab="tasks" onclick="switchTab('tasks')" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 text-slate-300 hover:bg-white/10 hover:text-white">
+            <i data-lucide="check-square" class="w-4 h-4"></i>
+            <span>2. Tasks & Workplan</span>
+          </button>
+          <button data-tab="reports" onclick="switchTab('reports')" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 text-slate-300 hover:bg-white/10 hover:text-white">
+            <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+            <span>3. Weekly/Monthly Reports & Form</span>
+          </button>
+          <button data-tab="compile" onclick="switchTab('compile')" class="nav-btn pm-only-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 text-slate-300 hover:bg-white/10 hover:text-white">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+            <span>4. Compile & Executive Summary</span>
+          </button>
+          <button data-tab="logframe" onclick="switchTab('logframe')" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 text-slate-300 hover:bg-white/10 hover:text-white">
+            <i data-lucide="target" class="w-4 h-4"></i>
+            <span>5. Editable Logframe</span>
+          </button>
+          <button data-tab="team" onclick="switchTab('team')" class="nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 text-slate-300 hover:bg-white/10 hover:text-white">
+            <i data-lucide="users-round" class="w-4 h-4"></i>
+            <span>6. Team & Roles</span>
+          </button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Active Role Banner -->
+  <div id="role-banner" class="bg-emerald-50 border-b border-emerald-200 px-4 py-2 text-xs text-emerald-900 no-print">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span>
+        <span id="role-banner-text" class="font-medium">Active Mode: <strong>Project Manager (Full Control)</strong> — You can assign tasks, customize report forms, edit Logframe indicators, and compile reports for LVIA Country Office.</span>
+      </div>
+      <span class="text-emerald-700 font-semibold" id="last-saved-indicator">Auto-saved locally</span>
+    </div>
+  </div>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: DASHBOARD & OVERVIEW -->
+    <!-- ===================================================================== -->
+    <section id="tab-dashboard" class="tab-section space-y-6">
+      <!-- Top KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Overall Progress</span>
+            <span class="p-2 bg-emerald-50 text-emerald-600 rounded-xl"><i data-lucide="trending-up" class="w-4 h-4"></i></span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="kpi-overall-progress" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0%</span>
+            <span class="text-xs font-medium text-emerald-600">Logframe Avg</span>
+          </div>
+          <div class="w-full bg-slate-100 h-2 rounded-full mt-3 overflow-hidden">
+            <div id="kpi-overall-bar" class="bg-emerald-600 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Workplan Tasks</span>
+            <span class="p-2 bg-blue-50 text-blue-600 rounded-xl"><i data-lucide="list-checks" class="w-4 h-4"></i></span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="kpi-tasks-completed" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0/0</span>
+            <span id="kpi-tasks-delayed" class="text-xs font-semibold text-rose-600">0 Delayed</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Across 4 technical components</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Field Reports</span>
+            <span class="p-2 bg-amber-50 text-amber-600 rounded-xl"><i data-lucide="file-check-2" class="w-4 h-4"></i></span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="kpi-reports-count" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</span>
+            <span class="text-xs font-medium text-slate-600">Submitted</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Weekly & Monthly updates</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Women & Youth</span>
+            <span class="p-2 bg-purple-50 text-purple-600 rounded-xl"><i data-lucide="users" class="w-4 h-4"></i></span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="kpi-women-youth" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0</span>
+            <span class="text-xs font-medium text-purple-600">Participants</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Reported across 3 Kebeles</p>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">BoQ Verified</span>
+            <span class="p-2 bg-teal-50 text-teal-600 rounded-xl"><i data-lucide="hard-hat" class="w-4 h-4"></i></span>
+          </div>
+          <div class="mt-3 flex items-baseline gap-2">
+            <span id="kpi-boq-verified" class="text-2xl sm:text-3xl font-extrabold text-slate-900">0/0</span>
+            <span class="text-xs font-medium text-teal-600">Infra Tasks</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-2">Technical & safety specs</p>
+        </div>
+      </div>
+
+      <!-- Kebele Progress & Component Progress -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Kebele Breakdown -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Target Kebeles Implementation Status</h2>
+              <p class="text-xs text-slate-500">Amibara Woreda Intervention Sites</p>
+            </div>
+            <span class="px-2.5 py-1 bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold">3 Kebeles</span>
+          </div>
+          <div id="kebele-breakdown-list" class="space-y-4">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Technical Components Breakdown -->
+        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">AGRO-SMART Technical Components</h2>
+              <p class="text-xs text-slate-500">Progress by thematic pillar & CIHEAM Bari WATDEV</p>
+            </div>
+            <span class="px-2.5 py-1 bg-emerald-50 text-emerald-700 rounded-lg text-xs font-semibold">4 Pillars</span>
+          </div>
+          <div id="component-breakdown-list" class="space-y-4">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Bottlenecks / Risks & Quick Actions -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="alert-circle" class="w-4 h-4 text-amber-600"></i>
+              <span>Active Field Challenges & Operational Bottlenecks</span>
+            </h2>
+            <button onclick="switchTab('compile')" class="text-xs font-semibold text-brand-700 hover:underline">Open Compiler &rarr;</button>
+          </div>
+          <div id="dashboard-challenges-list" class="space-y-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <div class="bg-gradient-to-br from-slate-900 to-brand-950 text-white p-6 rounded-2xl shadow-xs flex flex-col justify-between">
+          <div>
+            <span class="px-2.5 py-1 bg-white/10 text-emerald-300 rounded-lg text-xs font-semibold">Quick Workflow</span>
+            <h3 class="text-lg font-bold mt-3">Weekly PM Routine</h3>
+            <ul class="mt-3 space-y-2.5 text-xs text-slate-300">
+              <li class="flex items-start gap-2">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
+                <span>Review Agronomist, WASH & Cooperative tasks by Kebele.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
+                <span>Collect team Weekly/Monthly reports (customizable fields).</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
+                <span>Update Logframe actuals & geo-referenced Means of Verification.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
+                <span>Compile & export CSV/PDF summary for LVIA Country Office.</span>
+              </li>
+            </ul>
+          </div>
+          <div class="mt-6 grid grid-cols-2 gap-2">
+            <button onclick="switchTab('reports')" class="px-3 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl text-xs font-bold transition text-center">
+              + Submit Report
+            </button>
+            <button onclick="switchTab('compile')" class="px-3 py-2.5 bg-white/15 hover:bg-white/25 text-white rounded-xl text-xs font-bold transition text-center">
+              Compile Reports
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: TASK & WORKPLAN TRACKER -->
+    <!-- ===================================================================== -->
+    <section id="tab-tasks" class="tab-section hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200 shadow-xs">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Project Workplan & Field Task Tracker</h2>
+          <p class="text-xs text-slate-500">Monitor technical activities, BoQ verification, deadlines, and staff accountability</p>
+        </div>
+        <button onclick="openTaskModal()" class="px-4 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs sm:text-sm font-semibold shadow-xs transition inline-flex items-center justify-center gap-2">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>Assign New Task</span>
+        </button>
+      </div>
+
+      <!-- Filters -->
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Filter by Kebele</label>
+          <select id="filter-task-kebele" onchange="renderTasks()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <option value="ALL">All Kebeles (Amibara Woreda)</option>
+            <option value="Sidhafage">Sidhafage</option>
+            <option value="Halaydege">Halaydege</option>
+            <option value="Kusra">Kusra</option>
+            <option value="Woreda-Wide / Cross-Kebele">Woreda-Wide / Cross-Kebele</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Filter by Team Member</label>
+          <select id="filter-task-staff" onchange="renderTasks()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <option value="ALL">All Team Members</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Filter by Status</label>
+          <select id="filter-task-status" onchange="renderTasks()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <option value="ALL">All Statuses</option>
+            <option value="Not Started">Not Started</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+            <option value="Delayed">Delayed</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Filter by Component</label>
+          <select id="filter-task-component" onchange="renderTasks()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+            <option value="ALL">All Components</option>
+            <option value="Irrigation & Water Infrastructure">Irrigation & Water Infrastructure</option>
+            <option value="Climate-Smart Agriculture & Soil">Climate-Smart Agriculture & Soil</option>
+            <option value="Cooperatives & Value Chain">Cooperatives & Value Chain</option>
+            <option value="Institutional, MEAL & WATDEV">Institutional, MEAL & WATDEV</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Tasks Grid / Cards -->
+      <div id="tasks-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: WEEKLY/MONTHLY REPORT SUBMISSION & EDITABLE FORM BUILDER -->
+    <!-- ===================================================================== -->
+    <section id="tab-reports" class="tab-section hidden space-y-6">
+      <!-- Sub-Navigation Toggle -->
+      <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Weekly & Monthly Field Reporting</h2>
+          <p class="text-xs text-slate-500">Submit field updates or customize the report form fields anytime</p>
+        </div>
+        <div class="bg-slate-100 p-1 rounded-xl flex items-center w-full sm:w-auto">
+          <button id="subtab-submit-btn" onclick="switchReportSubtab('submit')" class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs font-bold bg-white text-brand-800 shadow-xs transition flex items-center justify-center gap-1.5">
+            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+            <span>Submit Report Form</span>
+          </button>
+          <button id="subtab-builder-btn" onclick="switchReportSubtab('builder')" class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5">
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+            <span>Edit / Customize Form Fields</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- SUBTAB A: SUBMIT REPORT FORM -->
+      <div id="report-submit-view" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <form id="dynamic-report-form" onsubmit="handleReportSubmit(event)" class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-5">
+          <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+            <h3 class="text-base font-bold text-slate-900">Field Progress Report Entry</h3>
+            <span class="text-xs font-medium text-brand-700 bg-brand-50 px-2.5 py-1 rounded-lg">AGRO-SMART Standard Form</span>
+          </div>
+
+          <!-- Core Metadata Fields -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Team Member & Role <span class="text-rose-500">*</span></label>
+              <select id="rep-staff-id" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <!-- Populated by JS -->
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Report Frequency <span class="text-rose-500">*</span></label>
+              <select id="rep-frequency" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="Weekly">Weekly Progress Report</option>
+                <option value="Monthly">Monthly Progress Report</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Reporting Period <span class="text-rose-500">*</span></label>
+              <input type="text" id="rep-period" required placeholder="e.g., Week 49 (Dec 1–7, 2026) or December 2026" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Target Kebele <span class="text-rose-500">*</span></label>
+              <select id="rep-kebele" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="Sidhafage">Sidhafage</option>
+                <option value="Halaydege">Halaydege</option>
+                <option value="Kusra">Kusra</option>
+                <option value="All 3 Kebeles (Woreda-Wide)">All 3 Kebeles (Woreda-Wide)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Dynamically Rendered Customizable Fields -->
+          <div id="dynamic-report-fields-container" class="space-y-4 pt-2 border-t border-slate-100">
+            <!-- Populated by JS from state.reportSchema -->
+          </div>
+
+          <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+            <p class="text-xs text-slate-500">Need additional fields? Use the <strong>Edit / Customize Form Fields</strong> tab above.</p>
+            <button type="submit" class="px-6 py-3 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-bold shadow-sm transition inline-flex items-center gap-2">
+              <i data-lucide="check-circle" class="w-4 h-4"></i>
+              <span>Submit Report to Project Manager</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Recent Submissions Sidebar -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900">Recent Submissions</h3>
+            <span id="recent-reports-badge" class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-full text-xs font-bold">0</span>
+          </div>
+          <div id="recent-reports-sidebar" class="space-y-3 max-h-[600px] overflow-y-auto pr-1">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- SUBTAB B: CUSTOMIZE / EDIT REPORT FORM BUILDER -->
+      <div id="report-builder-view" class="hidden space-y-6">
+        <div class="bg-amber-50 border border-amber-200 p-4 rounded-2xl flex items-start gap-3">
+          <i data-lucide="wrench" class="w-5 h-5 text-amber-700 shrink-0 mt-0.5"></i>
+          <div class="text-xs text-amber-900">
+            <p class="font-bold">Customizable Reporting Form Engine</p>
+            <p class="mt-0.5">Add, rename, reorder, or remove any field below. Changes immediately update the Weekly/Monthly submission form and the CSV/Executive Compiler.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Add New Form Field Card -->
+          <form id="add-field-form" onsubmit="handleAddFormField(event)" class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4 h-fit">
+            <h3 class="text-base font-bold text-slate-900">Add New Report Field</h3>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Field Label / Question <span class="text-rose-500">*</span></label>
+              <input type="text" id="new-field-label" required placeholder="e.g., WATDEV Toolbox Data Collected" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Input Type</label>
+              <select id="new-field-type" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="textarea">Multi-line Paragraph (Text Area)</option>
+                <option value="text">Single Line Text</option>
+                <option value="number">Numeric Count (e.g., Beneficiaries, Hectares)</option>
+                <option value="select">Dropdown Selection (Yes/No/Partial/N/A)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Helper Placeholder Text</label>
+              <input type="text" id="new-field-placeholder" placeholder="Guidance text shown inside the box..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+            <div class="flex items-center gap-2 pt-1">
+              <input type="checkbox" id="new-field-required" checked class="w-4 h-4 text-brand-600 rounded border-slate-300" />
+              <label for="new-field-required" class="text-xs font-semibold text-slate-700">Make this field mandatory (Required)</label>
+            </div>
+            <button type="submit" class="w-full py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-sm font-bold transition flex items-center justify-center gap-2">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              <span>Add Field to Form</span>
+            </button>
+          </form>
+
+          <!-- Existing Fields List (Editable & Reorderable) -->
+          <div class="lg:col-span-2 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Active Report Form Structure</h3>
+                <p class="text-xs text-slate-500">Reorder with arrows, edit labels inline, or delete fields</p>
+              </div>
+              <span id="schema-count-badge" class="px-2.5 py-1 bg-slate-100 text-slate-700 rounded-lg text-xs font-bold">0 Fields</span>
+            </div>
+            <div id="schema-editor-list" class="space-y-3">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: COMPILED REPORTS & EXECUTIVE SUMMARY (FOR LVIA COUNTRY OFFICE) -->
+    <!-- ===================================================================== -->
+    <section id="tab-compile" class="tab-section hidden space-y-6">
+      <!-- Compiler Toolbar -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 no-print">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">Report Compiler & Country Office Briefing</h2>
+          <p class="text-xs text-slate-500">Filter team submissions, auto-generate an executive brief, and export CSV/PDF for LVIA & AICS</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button onclick="downloadCompiledCSV()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs sm:text-sm font-bold shadow-xs transition inline-flex items-center gap-2">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+            <span>Download Compiled CSV (Excel)</span>
+          </button>
+          <button onclick="window.print()" class="px-4 py-2.5 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-xs sm:text-sm font-bold shadow-xs transition inline-flex items-center gap-2">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span>Print / Save Executive PDF</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Compiler Filters -->
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs grid grid-cols-1 sm:grid-cols-3 gap-3 no-print">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Report Frequency</label>
+          <select id="compile-filter-freq" onchange="renderCompiler()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium">
+            <option value="ALL">All Frequencies (Weekly & Monthly)</option>
+            <option value="Weekly">Weekly Reports Only</option>
+            <option value="Monthly">Monthly Reports Only</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Filter by Kebele</label>
+          <select id="compile-filter-kebele" onchange="renderCompiler()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium">
+            <option value="ALL">All Kebeles</option>
+            <option value="Sidhafage">Sidhafage</option>
+            <option value="Halaydege">Halaydege</option>
+            <option value="Kusra">Kusra</option>
+            <option value="All 3 Kebeles (Woreda-Wide)">All 3 Kebeles (Woreda-Wide)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Filter by Team Member</label>
+          <select id="compile-filter-staff" onchange="renderCompiler()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium">
+            <option value="ALL">All Team Members</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Executive Summary Card (Printable / Ready to Send to Boss) -->
+      <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-xs print-shadow-none space-y-6">
+        <div class="border-b border-slate-200 pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-brand-700">LVIA Ethiopia Country Office &bull; Donor Reporting Brief</span>
+            <h3 class="text-xl font-extrabold text-slate-900 mt-0.5">AGRO-SMART (AICS AID 012544/01/4) — Compiled Progress Summary</h3>
+            <p class="text-xs text-slate-500 mt-1">Duty Station: Amibara Woreda (Sidhafage, Halaydege, Kusra) &bull; Generated on <span id="compile-date-label"></span></p>
+          </div>
+          <button onclick="regenerateExecutiveNarrative()" class="no-print px-3 py-2 bg-brand-50 hover:bg-brand-100 text-brand-800 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5 self-start">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>Auto-Refresh Summary from Reports</span>
+          </button>
+        </div>
+
+        <!-- Aggregated Metrics Strip -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+            <span class="text-xs text-slate-500 font-medium">Compiled Reports</span>
+            <p id="comp-stat-reports" class="text-xl font-extrabold text-slate-900 mt-0.5">0</p>
+          </div>
+          <div class="p-3.5 bg-emerald-50/70 rounded-xl border border-emerald-200">
+            <span class="text-xs text-emerald-700 font-medium">Women & Youth Reached</span>
+            <p id="comp-stat-women" class="text-xl font-extrabold text-emerald-900 mt-0.5">0</p>
+          </div>
+          <div class="p-3.5 bg-blue-50/70 rounded-xl border border-blue-200">
+            <span class="text-xs text-blue-700 font-medium">Logframe Achievement</span>
+            <p id="comp-stat-logframe" class="text-xl font-extrabold text-blue-900 mt-0.5">0%</p>
+          </div>
+          <div class="p-3.5 bg-amber-50/70 rounded-xl border border-amber-200">
+            <span class="text-xs text-amber-700 font-medium">Active Kebeles Covered</span>
+            <p id="comp-stat-kebeles" class="text-xl font-extrabold text-amber-900 mt-0.5">3 / 3</p>
+          </div>
+        </div>
+
+        <!-- PM Editable Executive Narrative -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-xs font-bold uppercase tracking-wider text-slate-700">Project Manager Executive Narrative (Editable before sending to Country Representative)</label>
+            <button onclick="copyExecutiveSummary()" class="no-print text-xs font-semibold text-brand-700 hover:underline inline-flex items-center gap-1">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              <span>Copy Text</span>
+            </button>
+          </div>
+          <textarea id="executive-narrative-box" rows="7" oninput="saveExecutiveNarrative(this.value)" class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+        </div>
+
+        <!-- Individual Compiled Field Reports Table -->
+        <div>
+          <h4 class="text-sm font-bold text-slate-900 mb-3">Detailed Field Team Submissions Included in Compilation</h4>
+          <div id="compiled-reports-list" class="space-y-4">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 5: EDITABLE LOGFRAME & INDICATORS MATRIX -->
+    <!-- ===================================================================== -->
+    <section id="tab-logframe" class="tab-section hidden space-y-6">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">AGRO-SMART Logical Framework & Indicators</h2>
+          <p class="text-xs text-slate-500">Edit targets, update actual field achievements, track Means of Verification (MoV), or add new indicators</p>
+        </div>
+        <button onclick="openIndicatorModal()" class="px-4 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs sm:text-sm font-semibold shadow-xs transition inline-flex items-center justify-center gap-2">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span>Add Logframe Indicator</span>
+        </button>
+      </div>
+
+      <!-- Logframe Table / Cards -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-900 text-white text-xs uppercase tracking-wider">
+                <th class="py-3.5 px-4 font-semibold">Code & Component</th>
+                <th class="py-3.5 px-4 font-semibold">Indicator Description</th>
+                <th class="py-3.5 px-4 font-semibold text-center">Baseline</th>
+                <th class="py-3.5 px-4 font-semibold text-center">Target</th>
+                <th class="py-3.5 px-4 font-semibold text-center">Actual</th>
+                <th class="py-3.5 px-4 font-semibold">Progress</th>
+                <th class="py-3.5 px-4 font-semibold">MoV & Geo-Ref</th>
+                <th class="py-3.5 px-4 font-semibold text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="logframe-table-body" class="divide-y divide-slate-200 text-sm">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 6: EDITABLE TEAM & ROLES DIRECTORY -->
+    <!-- ===================================================================== -->
+    <section id="tab-team" class="tab-section hidden space-y-6">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">AGRO-SMART Field Team & Stakeholder Directory</h2>
+          <p class="text-xs text-slate-500">Update placeholder names with your actual Amibara team members, phone numbers, and assigned Kebeles anytime</p>
+        </div>
+        <button onclick="openTeamModal()" class="px-4 py-2.5 bg-brand-600 hover:bg-brand-700 text-white rounded-xl text-xs sm:text-sm font-semibold shadow-xs transition inline-flex items-center justify-center gap-2">
+          <i data-lucide="user-plus" class="w-4 h-4"></i>
+          <span>Add Team Member / Role</span>
+        </button>
+      </div>
+
+      <div id="team-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODALS FOR ADDING/EDITING TASKS, INDICATORS, AND TEAM MEMBERS -->
+  <!-- ===================================================================== -->
+
+  <!-- Task Modal -->
+  <div id="task-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="task-modal-title" class="text-lg font-bold text-slate-900">Assign / Edit Project Task</h3>
+        <button onclick="closeModal('task-modal')" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="task-form" onsubmit="handleSaveTask(event)" class="mt-4 space-y-4">
+        <input type="hidden" id="task-id" />
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Activity / Task Title <span class="text-rose-500">*</span></label>
+          <input type="text" id="task-title" required placeholder="e.g., Canal rehabilitation survey & BoQ verification" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Technical Component</label>
+            <select id="task-component" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium">
+              <option value="Irrigation & Water Infrastructure">Irrigation & Water Infrastructure</option>
+              <option value="Climate-Smart Agriculture & Soil">Climate-Smart Agriculture & Soil</option>
+              <option value="Cooperatives & Value Chain">Cooperatives & Value Chain</option>
+              <option value="Institutional, MEAL & WATDEV">Institutional, MEAL & WATDEV</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Target Kebele</label>
+            <select id="task-kebele" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium">
+              <option value="Sidhafage">Sidhafage</option>
+              <option value="Halaydege">Halaydege</option>
+              <option value="Kusra">Kusra</option>
+              <option value="Woreda-Wide / Cross-Kebele">Woreda-Wide / Cross-Kebele</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Assigned Staff</label>
+            <select id="task-assignee" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium">
+              <!-- Populated by JS -->
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Due Date</label>
+            <input type="date" id="task-due" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Status</label>
+            <select id="task-status" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium">
+              <option value="Not Started">Not Started</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+              <option value="Delayed">Delayed</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Completion Progress (<span id="task-progress-val">0</span>%)</label>
+            <input type="range" id="task-progress" min="0" max="100" step="5" value="0" oninput="document.getElementById('task-progress-val').textContent = this.value" class="w-full accent-brand-600 mt-2" />
+          </div>
+        </div>
+        <div class="flex items-center gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+          <input type="checkbox" id="task-boq" class="w-4 h-4 text-brand-600 rounded" />
+          <label for="task-boq" class="text-xs font-semibold text-slate-700">Technical Spec / BoQ & Safety Standard Verified</label>
+        </div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeModal('task-modal')" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl">Cancel</button>
+          <button type="submit" class="px-5 py-2 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl">Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Indicator Modal -->
+  <div id="indicator-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="ind-modal-title" class="text-lg font-bold text-slate-900">Edit / Add Logframe Indicator</h3>
+        <button onclick="closeModal('indicator-modal')" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="indicator-form" onsubmit="handleSaveIndicator(event)" class="mt-4 space-y-4">
+        <input type="hidden" id="ind-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Indicator Code <span class="text-rose-500">*</span></label>
+            <input type="text" id="ind-code" required placeholder="e.g., OP 1.1" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Component</label>
+            <select id="ind-component" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium">
+              <option value="Irrigation & Water Infrastructure">Irrigation & Water Infrastructure</option>
+              <option value="Climate-Smart Agriculture & Soil">Climate-Smart Agriculture & Soil</option>
+              <option value="Cooperatives & Value Chain">Cooperatives & Value Chain</option>
+              <option value="Institutional, MEAL & WATDEV">Institutional, MEAL & WATDEV</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Indicator Name / Description <span class="text-rose-500">*</span></label>
+          <textarea id="ind-name" rows="2" required placeholder="Describe the measurable output or outcome indicator..." class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm"></textarea>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Unit</label>
+            <input type="text" id="ind-unit" required placeholder="e.g., Hectares" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Baseline</label>
+            <input type="number" step="any" id="ind-baseline" required value="0" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Target</label>
+            <input type="number" step="any" id="ind-target" required value="100" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Actual</label>
+            <input type="number" step="any" id="ind-actual" required value="0" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-brand-700" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Means of Verification (MoV) & Geo-Referencing Status</label>
+          <input type="text" id="ind-mov" placeholder="e.g., GPS polygons, BoQ completion certificates, attendance sheets" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
+        </div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeModal('indicator-modal')" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl">Cancel</button>
+          <button type="submit" class="px-5 py-2 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl">Save Indicator</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Team Member Modal -->
+  <div id="team-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="team-modal-title" class="text-lg font-bold text-slate-900">Edit / Add Team Member</h3>
+        <button onclick="closeModal('team-modal')" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <form id="team-form" onsubmit="handleSaveTeamMember(event)" class="mt-4 space-y-4">
+        <input type="hidden" id="member-id" />
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Full Name <span class="text-rose-500">*</span></label>
+          <input type="text" id="member-name" required placeholder="Enter actual staff name..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Position / Role <span class="text-rose-500">*</span></label>
+          <input type="text" id="member-role" required placeholder="e.g., Agronomist, WASH Technician, Cooperative Expert" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Primary Duty Kebele</label>
+            <select id="member-kebele" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium">
+              <option value="All Kebeles (Amibara HQ)">All Kebeles (Amibara HQ)</option>
+              <option value="Sidhafage">Sidhafage</option>
+              <option value="Halaydege">Halaydege</option>
+              <option value="Kusra">Kusra</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Phone / Contact</label>
+            <input type="text" id="member-phone" placeholder="+251 9..." class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeModal('team-modal')" class="px-4 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl">Cancel</button>
+          <button type="submit" class="px-5 py-2 text-xs font-bold text-white bg-brand-600 hover:bg-brand-700 rounded-xl">Save Member</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC -->
+  <!-- ===================================================================== -->
+  <script>
+    const STORAGE_KEY = 'agro_smart_pm_portal_v1';
+
+    // Default initial dataset tailored to LVIA AGRO-SMART ToR
+    const DEFAULT_STATE = {
+      viewRole: 'PM', // 'PM' or 'TEAM'
+      activeTab: 'dashboard',
+      team: [
+        { id: 'tm-1', name: 'Project Manager (You)', role: 'Project Manager', kebele: 'All Kebeles (Amibara HQ)', phone: '+251 911 000 001' },
+        { id: 'tm-2', name: 'Staff 1 (Edit Name)', role: 'Agronomist', kebele: 'All Kebeles (Amibara HQ)', phone: '+251 911 000 002' },
+        { id: 'tm-3', name: 'Staff 2 (Edit Name)', role: 'WASH & Irrigation Technician', kebele: 'All Kebeles (Amibara HQ)', phone: '+251 911 000 003' },
+        { id: 'tm-4', name: 'Staff 3 (Edit Name)', role: 'Cooperative & Value Chain Expert', kebele: 'All Kebeles (Amibara HQ)', phone: '+251 911 000 004' },
+        { id: 'tm-5', name: 'Staff 4 (Edit Name)', role: 'Community Facilitator – Sidhafage', kebele: 'Sidhafage', phone: '+251 911 000 005' },
+        { id: 'tm-6', name: 'Staff 5 (Edit Name)', role: 'Community Facilitator – Halaydege', kebele: 'Halaydege', phone: '+251 911 000 006' },
+        { id: 'tm-7', name: 'Staff 6 (Edit Name)', role: 'Community Facilitator – Kusra', kebele: 'Kusra', phone: '+251 911 000 007' },
+        { id: 'tm-8', name: 'Staff 7 (Edit Name)', role: 'MEAL & Geo-Referencing Officer', kebele: 'All Kebeles (Amibara HQ)', phone: '+251 911 000 008' }
+      ],
+      reportSchema: [
+        { id: 'fld-achievements', label: 'Key Activities & Achievements Completed', type: 'textarea', placeholder: 'Summarize technical, community, or institutional activities completed in this period...', required: true },
+        { id: 'fld-boq', label: 'Infrastructure / BoQ & Technical Quality Status', type: 'select', placeholder: 'Select status', required: true },
+        { id: 'fld-women-youth', label: 'Women & Youth Participants Reached (Count)', type: 'number', placeholder: 'Enter total women and youth participating in activities/trainings', required: true },
+        { id: 'fld-stakeholders', label: 'Stakeholders Engaged (Woreda Offices, DAs, Cooperatives, Awash Basin)', type: 'text', placeholder: 'e.g., Amibara Woreda Water Office, 4 DAs, Sidhafage Irrigation Coop', required: true },
+        { id: 'fld-challenges', label: 'Field Challenges, Resource Conflicts & Bottlenecks', type: 'textarea', placeholder: 'Note any water-use tensions, procurement delays, weather, or technical issues...', required: true },
+        { id: 'fld-next-plan', label: 'Priority Plan for Next Week / Month', type: 'textarea', placeholder: 'List key milestones and support required from PM or LVIA Addis Office...', required: true }
+      ],
+      tasks: [
+        {
+          id: 'tsk-101',
+          title: 'Secondary irrigation canal rehabilitation & BoQ verification',
+          component: 'Irrigation & Water Infrastructure',
+          kebele: 'Sidhafage',
+          assigneeId: 'tm-3',
+          dueDate: '2026-12-18',
+          status: 'In Progress',
+          progress: 65,
+          boqVerified: true
+        },
+        {
+          id: 'tsk-102',
+          title: 'Climate-resilient fodder & soil salinity management demonstration plots',
+          component: 'Climate-Smart Agriculture & Soil',
+          kebele: 'Halaydege',
+          assigneeId: 'tm-2',
+          dueDate: '2026-12-22',
+          status: 'In Progress',
+          progress: 50,
+          boqVerified: true
+        },
+        {
+          id: 'tsk-103',
+          title: 'Agro-pastoral cooperative governance & water-user bylaws training',
+          component: 'Cooperatives & Value Chain',
+          kebele: 'Kusra',
+          assigneeId: 'tm-4',
+          dueDate: '2026-12-12',
+          status: 'Completed',
+          progress: 100,
+          boqVerified: true
+        },
+        {
+          id: 'tsk-104',
+          title: 'CIHEAM Bari WATDEV Toolbox field data calibration & GPS mapping',
+          component: 'Institutional, MEAL & WATDEV',
+          kebele: 'Woreda-Wide / Cross-Kebele',
+          assigneeId: 'tm-8',
+          dueDate: '2026-12-10',
+          status: 'Delayed',
+          progress: 35,
+          boqVerified: false
+        },
+        {
+          id: 'tsk-105',
+          title: 'Community mobilization & women/youth water committee inclusion',
+          component: 'Cooperatives & Value Chain',
+          kebele: 'Sidhafage',
+          assigneeId: 'tm-5',
+          dueDate: '2026-12-28',
+          status: 'In Progress',
+          progress: 75,
+          boqVerified: true
+        }
+      ],
+      logframe: [
+        {
+          id: 'ind-1',
+          code: 'OP 1.1',
+          component: 'Irrigation & Water Infrastructure',
+          name: 'Small-scale irrigation & WASH infrastructures rehabilitated/upgraded to BoQ standards',
+          unit: 'Schemes',
+          baseline: 0,
+          target: 6,
+          actual: 3,
+          mov: 'Signed BoQ completion certificates, GPS coordinates, before/after photos'
+        },
+        {
+          id: 'ind-2',
+          code: 'OP 1.2',
+          component: 'Irrigation & Water Infrastructure',
+          name: 'Agricultural land under improved water-use efficiency & soil management',
+          unit: 'Hectares',
+          baseline: 0,
+          target: 450,
+          actual: 210,
+          mov: 'GIS polygon maps, Awash Basin & Woreda Agriculture joint verification'
+        },
+        {
+          id: 'ind-3',
+          code: 'OP 2.1',
+          component: 'Climate-Smart Agriculture & Soil',
+          name: 'Farmers and agro-pastoralists trained on climate-resilient practices',
+          unit: 'Individuals',
+          baseline: 0,
+          target: 1200,
+          actual: 680,
+          mov: 'Disaggregated attendance sheets (sex/age), DA training reports'
+        },
+        {
+          id: 'ind-4',
+          code: 'OP 3.1',
+          component: 'Cooperatives & Value Chain',
+          name: 'Agricultural & agro-pastoral cooperatives strengthened in governance and O&M',
+          unit: 'Cooperatives',
+          baseline: 0,
+          target: 9,
+          actual: 5,
+          mov: 'Updated cooperative bylaws, financial records, Woreda Coop Office endorsement'
+        },
+        {
+          id: 'ind-5',
+          code: 'OC 1.1',
+          component: 'Cooperatives & Value Chain',
+          name: 'Share of women and youth actively participating in project & water governance',
+          unit: 'Percent (%)',
+          baseline: 15,
+          target: 50,
+          actual: 44,
+          mov: 'Committee rosters, MEAL focus group discussions'
+        },
+        {
+          id: 'ind-6',
+          code: 'OP 4.1',
+          component: 'Institutional, MEAL & WATDEV',
+          name: 'WATDEV Toolbox field pilots operationalized with CIHEAM Bari & local authorities',
+          unit: 'Pilots',
+          baseline: 0,
+          target: 3,
+          actual: 1,
+          mov: 'CIHEAM Bari technical mission notes, datasets uploaded'
+        }
+      ],
+      reports: [
+        {
+          id: 'rep-201',
+          staffId: 'tm-3',
+          frequency: 'Weekly',
+          period: 'Week 48 (Nov 24–30, 2026)',
+          kebele: 'Sidhafage',
+          submittedAt: '2026-12-01',
+          answers: {
+            'fld-achievements': 'Completed masonry lining for 320m of Sidhafage tertiary canal; conducted joint site inspection with Amibara Woreda Water Engineer.',
+            'fld-boq': 'Verified & Compliant',
+            'fld-women-youth': '42',
+            'fld-stakeholders': 'Amibara Woreda Water Office, Sidhafage Water Users Association',
+            'fld-challenges': 'Minor delay in cement delivery from Awash 7 Kilo due to transport scheduling; resolved with logistics officer.',
+            'fld-next-plan': 'Begin intake gate installation and finalize GPS geo-referencing with MEAL Officer.'
+          }
+        },
+        {
+          id: 'rep-202',
+          staffId: 'tm-2',
+          frequency: 'Weekly',
+          period: 'Week 48 (Nov 24–30, 2026)',
+          kebele: 'Halaydege',
+          submittedAt: '2026-12-02',
+          answers: {
+            'fld-achievements': 'Established 3 farmer field school demo plots for drought-tolerant sorghum and improved fodder; trained 65 agro-pastoralists.',
+            'fld-boq': 'Not Applicable (Non-Infra)',
+            'fld-women-youth': '38',
+            'fld-stakeholders': '3 Development Agents (DAs), Halaydege Kebele Administration',
+            'fld-challenges': 'Need timely delivery of soil salinity testing kits for baseline comparison.',
+            'fld-next-plan': 'Expand training to Kusra farmer groups and coordinate with CIHEAM Bari agronomy focal point.'
+          }
+        },
+        {
+          id: 'rep-203',
+          staffId: 'tm-4',
+          frequency: 'Monthly',
+          period: 'November 2026',
+          kebele: 'Kusra',
+          submittedAt: '2026-12-03',
+          answers: {
+            'fld-achievements': 'Facilitated general assembly for 2 agro-pastoral cooperatives in Kusra; drafted equitable water-sharing and maintenance fee bylaws.',
+            'fld-boq': 'Not Applicable (Non-Infra)',
+            'fld-women-youth': '54',
+            'fld-stakeholders': 'Amibara Woreda Cooperative Promotion Office, Traditional Clan Leaders',
+            'fld-challenges': 'Seasonal pastoral mobility requires flexible evening meeting hours for cooperative committee members.',
+            'fld-next-plan': 'Submit cooperative bylaws for formal registration and initiate market linkage assessment.'
+          }
+        }
+      ],
+      executiveNarrative: ''
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          const fresh = JSON.parse(JSON.stringify(DEFAULT_STATE));
+          fresh.executiveNarrative = buildDefaultNarrative(fresh);
+          return fresh;
+        }
+        const parsed = JSON.parse(raw);
+        return { ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...parsed };
+      } catch (e) {
+        console.error('Error loading state:', e);
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const indicator = document.getElementById('last-saved-indicator');
+        if (indicator) {
+          const now = new Date();
+          indicator.textContent = `Saved ${now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+        }
+      } catch (e) {
+        showToast('Storage warning: Could not save to browser LocalStorage.', 'error');
+      }
+    }
+
+    // Toast Notification Helper
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-rose-900 text-white border-rose-700'
+        : type === 'info'
+          ? 'bg-slate-900 text-white border-slate-700'
+          : 'bg-brand-900 text-white border-brand-700';
+
+      toast.className = `${colors} border px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center justify-between gap-3 pointer-events-auto transition-all duration-300`;
+      toast.innerHTML = `
+        <span>${escapeHTML(message)}</span>
+        <button onclick="this.parentElement.remove()" class="text-white/70 hover:text-white">&times;</button>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        if (toast.parentElement) toast.remove();
+      }, 4000);
+    }
+
+    // Custom Confirmation Modal Helper
+    let confirmCallback = null;
+    function showConfirm(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onConfirm;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    document.getElementById('confirm-cancel-btn').addEventListener('click', () => {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      confirmCallback = null;
+    });
+
+    document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      if (typeof confirmCallback === 'function') confirmCallback();
+      confirmCallback = null;
+    });
+
+    function escapeHTML(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // =========================================================================
+    // VIEW ROLE & NAVIGATION SWITCHING
+    // =========================================================================
+    function switchViewRole(role) {
+      state.viewRole = role;
+      saveState();
+
+      const pmBtn = document.getElementById('role-pm-btn');
+      const teamBtn = document.getElementById('role-team-btn');
+      const banner = document.getElementById('role-banner');
+      const bannerText = document.getElementById('role-banner-text');
+
+      if (role === 'PM') {
+        pmBtn.className = 'flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 bg-emerald-500 text-white shadow';
+        teamBtn.className = 'flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 text-slate-300 hover:text-white';
+        banner.className = 'bg-emerald-50 border-b border-emerald-200 px-4 py-2 text-xs text-emerald-900 no-print';
+        bannerText.innerHTML = 'Active Mode: <strong>Project Manager (Full Control)</strong> — Assign tasks, edit report forms & Logframe, and compile reports for LVIA Country Office.';
+      } else {
+        teamBtn.className = 'flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 bg-amber-500 text-slate-950 shadow';
+        pmBtn.className = 'flex-1 sm:flex-initial px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center justify-center gap-1.5 text-slate-300 hover:text-white';
+        banner.className = 'bg-amber-50 border-b border-amber-200 px-4 py-2 text-xs text-amber-900 no-print';
+        bannerText.innerHTML = 'Active Mode: <strong>Field Team Member View</strong> — Update your assigned Kebele tasks and submit your Weekly or Monthly field progress report.';
+        if (state.activeTab === 'compile') {
+          switchTab('reports');
+        }
+      }
+      renderAll();
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      saveState();
+
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`tab-${tabId}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.className = 'nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 bg-white text-brand-900 shadow-xs';
+        } else {
+          btn.className = 'nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition flex items-center gap-2 text-slate-300 hover:bg-white/10 hover:text-white';
+        }
+      });
+
+      renderAll();
+      lucide.createIcons();
+    }
+
+    function switchReportSubtab(subtab) {
+      const submitView = document.getElementById('report-submit-view');
+      const builderView = document.getElementById('report-builder-view');
+      const submitBtn = document.getElementById('subtab-submit-btn');
+      const builderBtn = document.getElementById('subtab-builder-btn');
+
+      if (subtab === 'submit') {
+        submitView.classList.remove('hidden');
+        builderView.classList.add('hidden');
+        submitBtn.className = 'flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs font-bold bg-white text-brand-800 shadow-xs transition flex items-center justify-center gap-1.5';
+        builderBtn.className = 'flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5';
+      } else {
+        submitView.classList.add('hidden');
+        builderView.classList.remove('hidden');
+        builderBtn.className = 'flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs font-bold bg-white text-brand-800 shadow-xs transition flex items-center justify-center gap-1.5';
+        submitBtn.className = 'flex-1 sm:flex-initial px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5';
+      }
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // TAB 1: DASHBOARD RENDERING
+    // =========================================================================
+    function renderDashboard() {
+      // Overall Logframe Achievement %
+      let totalPct = 0;
+      state.logframe.forEach(ind => {
+        const pct = ind.target > 0 ? Math.min(100, Math.round((ind.actual / ind.target) * 100)) : 0;
+        totalPct += pct;
+      });
+      const avgPct = state.logframe.length ? Math.round(totalPct / state.logframe.length) : 0;
+      document.getElementById('kpi-overall-progress').textContent = `${avgPct}%`;
+      document.getElementById('kpi-overall-bar').style.width = `${avgPct}%`;
+
+      // Tasks KPI
+      const totalTasks = state.tasks.length;
+      const completedTasks = state.tasks.filter(t => t.status === 'Completed').length;
+      const delayedTasks = state.tasks.filter(t => t.status === 'Delayed').length;
+      document.getElementById('kpi-tasks-completed').textContent = `${completedTasks}/${totalTasks}`;
+      document.getElementById('kpi-tasks-delayed').textContent = `${delayedTasks} Delayed`;
+
+      // Reports KPI
+      document.getElementById('kpi-reports-count').textContent = state.reports.length;
+
+      // Women & Youth Count from reports
+      let womenYouthTotal = 0;
+      state.reports.forEach(r => {
+        const val = parseInt(r.answers['fld-women-youth'] || '0', 10);
+        if (!isNaN(val)) womenYouthTotal += val;
+      });
+      document.getElementById('kpi-women-youth').textContent = womenYouthTotal.toLocaleString();
+
+      // BoQ Verified KPI
+      const boqCount = state.tasks.filter(t => t.boqVerified).length;
+      document.getElementById('kpi-boq-verified').textContent = `${boqCount}/${totalTasks}`;
+
+      // Kebele Breakdown
+      const kebeles = ['Sidhafage', 'Halaydege', 'Kusra'];
+      const kebeleContainer = document.getElementById('kebele-breakdown-list');
+      kebeleContainer.innerHTML = kebeles.map(k => {
+        const kTasks = state.tasks.filter(t => t.kebele === k || t.kebele === 'Woreda-Wide / Cross-Kebele');
+        const avgProgress = kTasks.length
+          ? Math.round(kTasks.reduce((sum, t) => sum + Number(t.progress || 0), 0) / kTasks.length)
+          : 0;
+        const kReports = state.reports.filter(r => r.kebele === k).length;
+        return `
+          <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200/80">
+            <div class="flex items-center justify-between text-xs font-bold text-slate-800 mb-1.5">
+              <span class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-brand-600"></span>
+                ${k} Kebele
+              </span>
+              <span>${avgProgress}% Avg Progress &bull; ${kReports} Reports</span>
+            </div>
+            <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+              <div class="bg-brand-600 h-full rounded-full transition-all duration-500" style="width: ${avgProgress}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Component Breakdown
+      const components = [
+        'Irrigation & Water Infrastructure',
+        'Climate-Smart Agriculture & Soil',
+        'Cooperatives & Value Chain',
+        'Institutional, MEAL & WATDEV'
+      ];
+      const compContainer = document.getElementById('component-breakdown-list');
+      compContainer.innerHTML = components.map(comp => {
+        const cInds = state.logframe.filter(i => i.component === comp);
+        const pct = cInds.length
+          ? Math.round(cInds.reduce((sum, i) => sum + Math.min(100, (i.actual / (i.target || 1)) * 100), 0) / cInds.length)
+          : 0;
+        return `
+          <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200/80">
+            <div class="flex items-center justify-between text-xs font-bold text-slate-800 mb-1.5">
+              <span>${comp}</span>
+              <span class="text-brand-700">${pct}%</span>
+            </div>
+            <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+              <div class="bg-emerald-500 h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Active Field Challenges
+      const challengesList = document.getElementById('dashboard-challenges-list');
+      const reportsWithChallenges = state.reports.filter(r => r.answers['fld-challenges'] && r.answers['fld-challenges'].trim() !== '');
+      if (reportsWithChallenges.length === 0) {
+        challengesList.innerHTML = `<p class="text-xs text-slate-500 italic">No field bottlenecks reported yet.</p>`;
+      } else {
+        challengesList.innerHTML = reportsWithChallenges.slice(0, 4).map(r => {
+          const staff = state.team.find(m => m.id === r.staffId);
+          return `
+            <div class="p-3.5 bg-amber-50/70 border border-amber-200/80 rounded-xl">
+              <div class="flex items-center justify-between text-xs font-bold text-amber-900">
+                <span>${escapeHTML(r.kebele)} &bull; ${escapeHTML(staff ? staff.role : 'Field Staff')}</span>
+                <span class="text-amber-700 font-medium">${escapeHTML(r.period)}</span>
+              </div>
+              <p class="text-xs text-slate-700 mt-1">${escapeHTML(r.answers['fld-challenges'])}</p>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // =========================================================================
+    // TAB 2: TASKS & WORKPLAN TRACKER
+    // =========================================================================
+    function populateStaffDropdowns() {
+      const optionsHTML = state.team.map(m => `<option value="${m.id}">${escapeHTML(m.name)} (${escapeHTML(m.role)})</option>`).join('');
+      const filterSelect = document.getElementById('filter-task-staff');
+      if (filterSelect) {
+        const current = filterSelect.value;
+        filterSelect.innerHTML = `<option value="ALL">All Team Members</option>` + optionsHTML;
+        filterSelect.value = current || 'ALL';
+      }
+      const compileSelect = document.getElementById('compile-filter-staff');
+      if (compileSelect) {
+        const current = compileSelect.value;
+        compileSelect.innerHTML = `<option value="ALL">All Team Members</option>` + optionsHTML;
+        compileSelect.value = current || 'ALL';
+      }
+      const repSelect = document.getElementById('rep-staff-id');
+      if (repSelect) {
+        repSelect.innerHTML = optionsHTML;
+      }
+      const taskAssignee = document.getElementById('task-assignee');
+      if (taskAssignee) {
+        taskAssignee.innerHTML = optionsHTML;
+      }
+    }
+
+    function renderTasks() {
+      const kebeleFilter = document.getElementById('filter-task-kebele').value;
+      const staffFilter = document.getElementById('filter-task-staff').value;
+      const statusFilter = document.getElementById('filter-task-status').value;
+      const compFilter = document.getElementById('filter-task-component').value;
+
+      const filtered = state.tasks.filter(t => {
+        if (kebeleFilter !== 'ALL' && t.kebele !== kebeleFilter) return false;
+        if (staffFilter !== 'ALL' && t.assigneeId !== staffFilter) return false;
+        if (statusFilter !== 'ALL' && t.status !== statusFilter) return false;
+        if (compFilter !== 'ALL' && t.component !== compFilter) return false;
+        return true;
+      });
+
+      const container = document.getElementById('tasks-container');
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200 text-center">
+            <p class="text-sm font-semibold text-slate-600">No tasks match the selected filters.</p>
+            <button onclick="openTaskModal()" class="mt-3 px-4 py-2 bg-brand-600 text-white rounded-xl text-xs font-bold">+ Create Task</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(task => {
+        const staff = state.team.find(m => m.id === task.assigneeId);
+        const statusColors = {
+          'Completed': 'bg-emerald-100 text-emerald-800 border-emerald-200',
+          'In Progress': 'bg-blue-100 text-blue-800 border-blue-200',
+          'Delayed': 'bg-rose-100 text-rose-800 border-rose-200',
+          'Not Started': 'bg-slate-100 text-slate-700 border-slate-200'
+        };
+
+        return `
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${statusColors[task.status] || statusColors['Not Started']}">
+                  ${escapeHTML(task.status)}
+                </span>
+                <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-lg">
+                  ${escapeHTML(task.kebele)}
+                </span>
+              </div>
+              <h3 class="text-base font-bold text-slate-900 mt-2.5">${escapeHTML(task.title)}</h3>
+              <p class="text-xs text-brand-700 font-semibold mt-1">${escapeHTML(task.component)}</p>
+
+              <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-600">
+                <span class="inline-flex items-center gap-1 font-medium">
+                  <i data-lucide="user" class="w-3.5 h-3.5 text-slate-400"></i>
+                  ${escapeHTML(staff ? `${staff.name} (${staff.role})` : 'Unassigned')}
+                </span>
+                <span class="inline-flex items-center gap-1">
+                  <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400"></i>
+                  Due: ${escapeHTML(task.dueDate)}
+                </span>
+              </div>
+            </div>
+
+            <div class="space-y-3 pt-3 border-t border-slate-100">
+              <div>
+                <div class="flex justify-between text-xs font-bold mb-1">
+                  <span class="text-slate-600">Completion</span>
+                  <span class="text-brand-700">${task.progress}%</span>
+                </div>
+                <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+                  <div class="bg-brand-600 h-full rounded-full" style="width: ${task.progress}%"></div>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-2">
+                <span class="inline-flex items-center gap-1 text-xs font-semibold ${task.boqVerified ? 'text-emerald-700' : 'text-amber-700'}">
+                  <i data-lucide="${task.boqVerified ? 'shield-check' : 'clock'}" class="w-3.5 h-3.5"></i>
+                  ${task.boqVerified ? 'BoQ / Specs Verified' : 'Pending Technical Verification'}
+                </span>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="openTaskModal('${task.id}')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold transition">
+                    Edit
+                  </button>
+                  <button onclick="deleteTask('${task.id}')" class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg text-xs font-semibold transition">
+                    Delete
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function openTaskModal(taskId = null) {
+      populateStaffDropdowns();
+      const modal = document.getElementById('task-modal');
+      const titleEl = document.getElementById('task-modal-title');
+      if (taskId) {
+        const task = state.tasks.find(t => t.id === taskId);
+        if (!task) return;
+        titleEl.textContent = 'Edit Project Task';
+        document.getElementById('task-id').value = task.id;
+        document.getElementById('task-title').value = task.title;
+        document.getElementById('task-component').value = task.component;
+        document.getElementById('task-kebele').value = task.kebele;
+        document.getElementById('task-assignee').value = task.assigneeId;
+        document.getElementById('task-due').value = task.dueDate;
+        document.getElementById('task-status').value = task.status;
+        document.getElementById('task-progress').value = task.progress;
+        document.getElementById('task-progress-val').textContent = task.progress;
+        document.getElementById('task-boq').checked = !!task.boqVerified;
+      } else {
+        titleEl.textContent = 'Assign New Project Task';
+        document.getElementById('task-form').reset();
+        document.getElementById('task-id').value = '';
+        document.getElementById('task-progress-val').textContent = '0';
+        document.getElementById('task-due').value = new Date().toISOString().split('T')[0];
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const modal = document.getElementById(id);
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleSaveTask(e) {
+      e.preventDefault();
+      const id = document.getElementById('task-id').value;
+      const taskObj = {
+        id: id || 'tsk-' + Date.now(),
+        title: document.getElementById('task-title').value.trim(),
+        component: document.getElementById('task-component').value,
+        kebele: document.getElementById('task-kebele').value,
+        assigneeId: document.getElementById('task-assignee').value,
+        dueDate: document.getElementById('task-due').value,
+        status: document.getElementById('task-status').value,
+        progress: Number(document.getElementById('task-progress').value),
+        boqVerified: document.getElementById('task-boq').checked
+      };
+      if (taskObj.status === 'Completed' && taskObj.progress < 100) taskObj.progress = 100;
+
+      if (id) {
+        const idx = state.tasks.findIndex(t => t.id === id);
+        if (idx !== -1) state.tasks[idx] = taskObj;
+        showToast('Task updated successfully.');
+      } else {
+        state.tasks.unshift(taskObj);
+        showToast('New task assigned to workplan.');
+      }
+      saveState();
+      closeModal('task-modal');
+      renderAll();
+    }
+
+    function deleteTask(id) {
+      showConfirm('Delete Task', 'Are you sure you want to remove this task from the workplan?', () => {
+        state.tasks = state.tasks.filter(t => t.id !== id);
+        saveState();
+        renderAll();
+        showToast('Task deleted.', 'info');
+      });
+    }
+
+    // =========================================================================
+    // TAB 3: DYNAMIC REPORT SUBMISSION & EDITABLE FORM BUILDER
+    // =========================================================================
+    function renderDynamicReportForm() {
+      const container = document.getElementById('dynamic-report-fields-container');
+      container.innerHTML = state.reportSchema.map(field => {
+        const reqAttr = field.required ? 'required' : '';
+        const reqStar = field.required ? '<span class="text-rose-500">*</span>' : '';
+
+        if (field.type === 'textarea') {
+          return `
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">${escapeHTML(field.label)} ${reqStar}</label>
+              <textarea data-field-id="${field.id}" rows="3" ${reqAttr} placeholder="${escapeHTML(field.placeholder || '')}" class="dynamic-rep-input w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+            </div>
+          `;
+        } else if (field.type === 'number') {
+          return `
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">${escapeHTML(field.label)} ${reqStar}</label>
+              <input type="number" min="0" data-field-id="${field.id}" ${reqAttr} placeholder="${escapeHTML(field.placeholder || '0')}" class="dynamic-rep-input w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+          `;
+        } else if (field.type === 'select') {
+          return `
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">${escapeHTML(field.label)} ${reqStar}</label>
+              <select data-field-id="${field.id}" ${reqAttr} class="dynamic-rep-input w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="Verified & Compliant">Verified & Compliant</option>
+                <option value="In Progress / Under Review">In Progress / Under Review</option>
+                <option value="Action / Correction Needed">Action / Correction Needed</option>
+                <option value="Not Applicable (Non-Infra)">Not Applicable (Non-Infra)</option>
+              </select>
+            </div>
+          `;
+        } else {
+          return `
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">${escapeHTML(field.label)} ${reqStar}</label>
+              <input type="text" data-field-id="${field.id}" ${reqAttr} placeholder="${escapeHTML(field.placeholder || '')}" class="dynamic-rep-input w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+          `;
+        }
+      }).join('');
+
+      // Render Recent Submissions Sidebar
+      document.getElementById('recent-reports-badge').textContent = state.reports.length;
+      const sidebar = document.getElementById('recent-reports-sidebar');
+      sidebar.innerHTML = state.reports.map(r => {
+        const staff = state.team.find(m => m.id === r.staffId);
+        return `
+          <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2 py-0.5 text-[11px] font-bold rounded-md ${r.frequency === 'Monthly' ? 'bg-purple-100 text-purple-800' : 'bg-emerald-100 text-emerald-800'}">
+                ${escapeHTML(r.frequency)}
+              </span>
+              <span class="text-[11px] text-slate-500">${escapeHTML(r.submittedAt)}</span>
+            </div>
+            <p class="text-xs font-bold text-slate-900">${escapeHTML(staff ? staff.name : 'Staff')} &bull; ${escapeHTML(r.kebele)}</p>
+            <p class="text-[11px] font-medium text-slate-600">${escapeHTML(r.period)}</p>
+            <p class="text-xs text-slate-700 line-clamp-2">${escapeHTML(r.answers['fld-achievements'] || Object.values(r.answers)[0] || '')}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleReportSubmit(e) {
+      e.preventDefault();
+      const answers = {};
+      document.querySelectorAll('.dynamic-rep-input').forEach(input => {
+        answers[input.dataset.fieldId] = input.value.trim();
+      });
+
+      const newReport = {
+        id: 'rep-' + Date.now(),
+        staffId: document.getElementById('rep-staff-id').value,
+        frequency: document.getElementById('rep-frequency').value,
+        period: document.getElementById('rep-period').value.trim(),
+        kebele: document.getElementById('rep-kebele').value,
+        submittedAt: new Date().toISOString().split('T')[0],
+        answers
+      };
+
+      state.reports.unshift(newReport);
+      state.executiveNarrative = buildDefaultNarrative(state);
+      saveState();
+      e.target.reset();
+      renderAll();
+      showToast('Report submitted and added to Compiler!');
+    }
+
+    function renderSchemaBuilder() {
+      document.getElementById('schema-count-badge').textContent = `${state.reportSchema.length} Active Fields`;
+      const list = document.getElementById('schema-editor-list');
+      list.innerHTML = state.reportSchema.map((field, index) => `
+        <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex-1 space-y-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 bg-slate-200 text-slate-700 rounded text-[11px] font-bold uppercase">${escapeHTML(field.type)}</span>
+              <label class="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 cursor-pointer">
+                <input type="checkbox" ${field.required ? 'checked' : ''} onchange="toggleFieldRequired(${index}, this.checked)" class="rounded text-brand-600" />
+                Required
+              </label>
+            </div>
+            <input type="text" value="${escapeHTML(field.label)}" onchange="updateFieldLabel(${index}, this.value)" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+          <div class="flex items-center gap-1.5 self-end sm:self-center">
+            <button type="button" onclick="moveFormField(${index}, -1)" ${index === 0 ? 'disabled' : ''} class="p-2 bg-white border border-slate-200 rounded-lg text-slate-600 hover:bg-slate-100 disabled:opacity-30" title="Move Up">
+              <i data-lucide="arrow-up" class="w-4 h-4"></i>
+            </button>
+            <button type="button" onclick="moveFormField(${index}, 1)" ${index === state.reportSchema.length - 1 ? 'disabled' : ''} class="p-2 bg-white border border-slate-200 rounded-lg text-slate-600 hover:bg-slate-100 disabled:opacity-30" title="Move Down">
+              <i data-lucide="arrow-down" class="w-4 h-4"></i>
+            </button>
+            <button type="button" onclick="deleteFormField(${index})" class="p-2 bg-rose-50 border border-rose-200 rounded-lg text-rose-600 hover:bg-rose-100" title="Delete Field">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function handleAddFormField(e) {
+      e.preventDefault();
+      const label = document.getElementById('new-field-label').value.trim();
+      const type = document.getElementById('new-field-type').value;
+      const placeholder = document.getElementById('new-field-placeholder').value.trim();
+      const required = document.getElementById('new-field-required').checked;
+
+      state.reportSchema.push({
+        id: 'fld-custom-' + Date.now(),
+        label,
+        type,
+        placeholder,
+        required
+      });
+      saveState();
+      e.target.reset();
+      renderAll();
+      showToast('Custom field added to report form.');
+    }
+
+    function updateFieldLabel(index, newLabel) {
+      if (!newLabel.trim()) return;
+      state.reportSchema[index].label = newLabel.trim();
+      saveState();
+      renderDynamicReportForm();
+      showToast('Form field label updated.');
+    }
+
+    function toggleFieldRequired(index, isReq) {
+      state.reportSchema[index].required = isReq;
+      saveState();
+      renderDynamicReportForm();
+    }
+
+    function moveFormField(index, dir) {
+      const targetIdx = index + dir;
+      if (targetIdx < 0 || targetIdx >= state.reportSchema.length) return;
+      const temp = state.reportSchema[index];
+      state.reportSchema[index] = state.reportSchema[targetIdx];
+      state.reportSchema[targetIdx] = temp;
+      saveState();
+      renderAll();
+    }
+
+    function deleteFormField(index) {
+      if (state.reportSchema.length <= 1) {
+        showToast('At least one report field must remain.', 'error');
+        return;
+      }
+      showConfirm('Remove Form Field', 'Remove this field from the report template? Existing submitted data will remain preserved.', () => {
+        state.reportSchema.splice(index, 1);
+        saveState();
+        renderAll();
+        showToast('Field removed from form.', 'info');
+      });
+    }
+
+    // =========================================================================
+    // TAB 4: REPORT COMPILER & EXECUTIVE SUMMARY
+    // =========================================================================
+    function getFilteredReports() {
+      const freq = document.getElementById('compile-filter-freq').value;
+      const kebele = document.getElementById('compile-filter-kebele').value;
+      const staff = document.getElementById('compile-filter-staff').value;
+
+      return state.reports.filter(r => {
+        if (freq !== 'ALL' && r.frequency !== freq) return false;
+        if (kebele !== 'ALL' && r.kebele !== kebele) return false;
+        if (staff !== 'ALL' && r.staffId !== staff) return false;
+        return true;
+      });
+    }
+
+    function buildDefaultNarrative(currentState) {
+      const totalReports = currentState.reports.length;
+      const womenYouth = currentState.reports.reduce((acc, r) => acc + (parseInt(r.answers['fld-women-youth'] || '0', 10) || 0), 0);
+      const achievements = currentState.reports.map(r => `- [${r.kebele} | ${r.period}]: ${r.answers['fld-achievements'] || Object.values(r.answers)[0] || 'Activity logged'}`).join('\n');
+      const challenges = currentState.reports
+        .filter(r => r.answers['fld-challenges'])
+        .map(r => `- [${r.kebele}]: ${r.answers['fld-challenges']}`)
+        .join('\n');
+
+      return `1. EXECUTIVE OVERVIEW (AGRO-SMART – AICS AID 012544/01/4):\nDuring the reporting cycle across Amibara Woreda (Sidhafage, Halaydege, and Kusra), the field team submitted ${totalReports} structured progress reports reaching ${womenYouth} women and youth participants.\n\n2. KEY TECHNICAL & COMMUNITY ACHIEVEMENTS:\n${achievements || '- Field activities progressing per workplan.'}\n\n3. OPERATIONAL BOTTLENECKS & MITIGATION:\n${challenges || '- No critical bottlenecks flagged.'}\n\n4. COORDINATION & NEXT STEPS:\nContinued technical coordination with Amibara Woreda sector offices, Awash Basin Administration, and CIHEAM Bari experts for WATDEV Toolbox implementation and BoQ quality assurance.`;
+    }
+
+    function regenerateExecutiveNarrative() {
+      state.executiveNarrative = buildDefaultNarrative(state);
+      saveState();
+      renderCompiler();
+      showToast('Executive Summary refreshed from latest reports.');
+    }
+
+    function saveExecutiveNarrative(val) {
+      state.executiveNarrative = val;
+      saveState();
+    }
+
+    function copyExecutiveSummary() {
+      const textarea = document.getElementById('executive-narrative-box');
+      textarea.select();
+      document.execCommand('copy');
+      showToast('Executive Summary copied to clipboard!');
+    }
+
+    function renderCompiler() {
+      document.getElementById('compile-date-label').textContent = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+      const filtered = getFilteredReports();
+
+      document.getElementById('comp-stat-reports').textContent = filtered.length;
+      const womenCount = filtered.reduce((acc, r) => acc + (parseInt(r.answers['fld-women-youth'] || '0', 10) || 0), 0);
+      document.getElementById('comp-stat-women').textContent = womenCount.toLocaleString();
+
+      let totalPct = 0;
+      state.logframe.forEach(ind => {
+        totalPct += ind.target > 0 ? Math.min(100, Math.round((ind.actual / ind.target) * 100)) : 0;
+      });
+      const avgPct = state.logframe.length ? Math.round(totalPct / state.logframe.length) : 0;
+      document.getElementById('comp-stat-logframe').textContent = `${avgPct}%`;
+
+      if (!state.executiveNarrative) {
+        state.executiveNarrative = buildDefaultNarrative(state);
+      }
+      document.getElementById('executive-narrative-box').value = state.executiveNarrative;
+
+      const list = document.getElementById('compiled-reports-list');
+      if (filtered.length === 0) {
+        list.innerHTML = `<p class="text-xs text-slate-500 italic p-4 bg-slate-50 rounded-xl">No reports match the current filter criteria.</p>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(r => {
+        const staff = state.team.find(m => m.id === r.staffId);
+        const answerBlocks = state.reportSchema.map(f => {
+          const val = r.answers[f.id];
+          if (!val) return '';
+          return `
+            <div class="text-xs">
+              <span class="font-bold text-slate-700">${escapeHTML(f.label)}:</span>
+              <span class="text-slate-600 ml-1">${escapeHTML(val)}</span>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-brand-100 text-brand-900">${escapeHTML(r.frequency)}</span>
+                <span class="text-sm font-bold text-slate-900">${escapeHTML(staff ? staff.name : 'Staff')} — ${escapeHTML(staff ? staff.role : '')}</span>
+              </div>
+              <div class="text-xs font-semibold text-slate-600">
+                ${escapeHTML(r.kebele)} &bull; ${escapeHTML(r.period)} (${escapeHTML(r.submittedAt)})
+              </div>
+            </div>
+            <div class="grid grid-cols-1 gap-1.5 pt-1">
+              ${answerBlocks}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function downloadCompiledCSV() {
+      const filtered = getFilteredReports();
+      if (filtered.length === 0) {
+        showToast('No reports to export for current filter.', 'error');
+        return;
+      }
+
+      const headers = ['Report ID', 'Date Submitted', 'Frequency', 'Period', 'Kebele', 'Staff Name', 'Role', ...state.reportSchema.map(f => f.label)];
+      const rows = filtered.map(r => {
+        const staff = state.team.find(m => m.id === r.staffId);
+        return [
+          r.id,
+          r.submittedAt,
+          r.frequency,
+          r.period,
+          r.kebele,
+          staff ? staff.name : '',
+          staff ? staff.role : '',
+          ...state.reportSchema.map(f => r.answers[f.id] || '')
+        ];
+      });
+
+      const csvContent = [headers, ...rows]
+        .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+        .join('\n');
+
+      const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `AGRO_SMART_Compiled_Report_${new Date().toISOString().split('T')[0]}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Compiled CSV downloaded (ready for Excel).');
+    }
+
+    // =========================================================================
+    // TAB 5: EDITABLE LOGFRAME MATRIX
+    // =========================================================================
+    function renderLogframe() {
+      const tbody = document.getElementById('logframe-table-body');
+      tbody.innerHTML = state.logframe.map(ind => {
+        const pct = ind.target > 0 ? Math.min(100, Math.round((ind.actual / ind.target) * 100)) : 0;
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3.5 px-4 align-top">
+              <span class="px-2 py-0.5 bg-brand-100 text-brand-900 rounded text-xs font-extrabold">${escapeHTML(ind.code)}</span>
+              <p class="text-[11px] font-semibold text-slate-500 mt-1">${escapeHTML(ind.component)}</p>
+            </td>
+            <td class="py-3.5 px-4 align-top font-medium text-slate-900 max-w-xs">
+              ${escapeHTML(ind.name)}
+              <span class="block text-[11px] text-slate-500 mt-0.5">Unit: ${escapeHTML(ind.unit)}</span>
+            </td>
+            <td class="py-3.5 px-4 align-top text-center font-semibold text-slate-600">${ind.baseline}</td>
+            <td class="py-3.5 px-4 align-top text-center font-bold text-slate-900">${ind.target}</td>
+            <td class="py-3.5 px-4 align-top text-center">
+              <input type="number" step="any" value="${ind.actual}" onchange="quickUpdateIndicatorActual('${ind.id}', this.value)" class="w-20 px-2 py-1 text-center font-extrabold text-brand-800 bg-emerald-50 border border-emerald-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </td>
+            <td class="py-3.5 px-4 align-top min-w-[130px]">
+              <div class="flex items-center justify-between text-xs font-bold mb-1">
+                <span>${pct}%</span>
+              </div>
+              <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                <div class="bg-brand-600 h-full rounded-full" style="width: ${pct}%"></div>
+              </div>
+            </td>
+            <td class="py-3.5 px-4 align-top text-xs text-slate-600 max-w-xs">
+              ${escapeHTML(ind.mov || 'Pending MoV')}
+            </td>
+            <td class="py-3.5 px-4 align-top text-right whitespace-nowrap">
+              <button onclick="openIndicatorModal('${ind.id}')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-semibold mr-1">Edit</button>
+              <button onclick="deleteIndicator('${ind.id}')" class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg text-xs font-semibold">Del</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function quickUpdateIndicatorActual(id, val) {
+      const idx = state.logframe.findIndex(i => i.id === id);
+      if (idx === -1) return;
+      state.logframe[idx].actual = Number(val) || 0;
+      saveState();
+      renderAll();
+      showToast('Indicator actual progress updated.');
+    }
+
+    function openIndicatorModal(id = null) {
+      const modal = document.getElementById('indicator-modal');
+      const titleEl = document.getElementById('ind-modal-title');
+      if (id) {
+        const ind = state.logframe.find(i => i.id === id);
+        if (!ind) return;
+        titleEl.textContent = 'Edit Logframe Indicator';
+        document.getElementById('ind-id').value = ind.id;
+        document.getElementById('ind-code').value = ind.code;
+        document.getElementById('ind-component').value = ind.component;
+        document.getElementById('ind-name').value = ind.name;
+        document.getElementById('ind-unit').value = ind.unit;
+        document.getElementById('ind-baseline').value = ind.baseline;
+        document.getElementById('ind-target').value = ind.target;
+        document.getElementById('ind-actual').value = ind.actual;
+        document.getElementById('ind-mov').value = ind.mov || '';
+      } else {
+        titleEl.textContent = 'Add New Logframe Indicator';
+        document.getElementById('indicator-form').reset();
+        document.getElementById('ind-id').value = '';
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function handleSaveIndicator(e) {
+      e.preventDefault();
+      const id = document.getElementById('ind-id').value;
+      const indObj = {
+        id: id || 'ind-' + Date.now(),
+        code: document.getElementById('ind-code').value.trim(),
+        component: document.getElementById('ind-component').value,
+        name: document.getElementById('ind-name').value.trim(),
+        unit: document.getElementById('ind-unit').value.trim(),
+        baseline: Number(document.getElementById('ind-baseline').value) || 0,
+        target: Number(document.getElementById('ind-target').value) || 0,
+        actual: Number(document.getElementById('ind-actual').value) || 0,
+        mov: document.getElementById('ind-mov').value.trim()
+      };
+
+      if (id) {
+        const idx = state.logframe.findIndex(i => i.id === id);
+        if (idx !== -1) state.logframe[idx] = indObj;
+        showToast('Logframe indicator updated.');
+      } else {
+        state.logframe.push(indObj);
+        showToast('New indicator added to Logframe.');
+      }
+      saveState();
+      closeModal('indicator-modal');
+      renderAll();
+    }
+
+    function deleteIndicator(id) {
+      showConfirm('Delete Indicator', 'Remove this indicator from the Logframe matrix?', () => {
+        state.logframe = state.logframe.filter(i => i.id !== id);
+        saveState();
+        renderAll();
+        showToast('Indicator deleted.', 'info');
+      });
+    }
+
+    // =========================================================================
+    // TAB 6: EDITABLE TEAM & ROLES DIRECTORY
+    // =========================================================================
+    function renderTeam() {
+      const grid = document.getElementById('team-grid');
+      grid.innerHTML = state.team.map(member => {
+        const assignedTasks = state.tasks.filter(t => t.assigneeId === member.id).length;
+        const submittedReports = state.reports.filter(r => r.staffId === member.id).length;
+        return `
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex flex-col justify-between gap-4">
+            <div class="flex items-start gap-3.5">
+              <div class="w-11 h-11 rounded-xl bg-brand-100 text-brand-800 font-extrabold flex items-center justify-center shrink-0 text-sm">
+                ${escapeHTML(member.name.substring(0, 2).toUpperCase())}
+              </div>
+              <div class="min-w-0 flex-1">
+                <h3 class="text-sm font-bold text-slate-900 truncate">${escapeHTML(member.name)}</h3>
+                <p class="text-xs font-semibold text-brand-700 mt-0.5">${escapeHTML(member.role)}</p>
+                <div class="mt-2 space-y-1 text-xs text-slate-500">
+                  <p class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400"></i> ${escapeHTML(member.kebele)}</p>
+                  <p class="flex items-center gap-1.5"><i data-lucide="phone" class="w-3.5 h-3.5 text-slate-400"></i> ${escapeHTML(member.phone || 'Not set')}</p>
+                </div>
+              </div>
+            </div>
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+              <span class="text-slate-600 font-medium">${assignedTasks} Tasks &bull; ${submittedReports} Reports</span>
+              <div class="flex items-center gap-1.5">
+                <button onclick="openTeamModal('${member.id}')" class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg font-semibold">Edit Name/Role</button>
+                ${member.id !== 'tm-1' ? `<button onclick="deleteTeamMember('${member.id}')" class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-lg font-semibold">Remove</button>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    function openTeamModal(id = null) {
+      const modal = document.getElementById('team-modal');
+      const titleEl = document.getElementById('team-modal-title');
+      if (id) {
+        const m = state.team.find(x => x.id === id);
+        if (!m) return;
+        titleEl.textContent = 'Edit Team Member Details';
+        document.getElementById('member-id').value = m.id;
+        document.getElementById('member-name').value = m.name;
+        document.getElementById('member-role').value = m.role;
+        document.getElementById('member-kebele').value = m.kebele;
+        document.getElementById('member-phone').value = m.phone || '';
+      } else {
+        titleEl.textContent = 'Add New Team Member / Role';
+        document.getElementById('team-form').reset();
+        document.getElementById('member-id').value = '';
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function handleSaveTeamMember(e) {
+      e.preventDefault();
+      const id = document.getElementById('member-id').value;
+      const obj = {
+        id: id || 'tm-' + Date.now(),
+        name: document.getElementById('member-name').value.trim(),
+        role: document.getElementById('member-role').value.trim(),
+        kebele: document.getElementById('member-kebele').value,
+        phone: document.getElementById('member-phone').value.trim()
+      };
+      if (id) {
+        const idx = state.team.findIndex(m => m.id === id);
+        if (idx !== -1) state.team[idx] = obj;
+        showToast('Team member updated.');
+      } else {
+        state.team.push(obj);
+        showToast('New team member added.');
+      }
+      saveState();
+      closeModal('team-modal');
+      renderAll();
+    }
+
+    function deleteTeamMember(id) {
+      showConfirm('Remove Team Member', 'Remove this member from the directory?', () => {
+        state.team = state.team.filter(m => m.id !== id);
+        saveState();
+        renderAll();
+        showToast('Team member removed.', 'info');
+      });
+    }
+
+    // =========================================================================
+    // JSON BACKUP, RESTORE & RESET
+    // =========================================================================
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `AGRO_SMART_Backup_${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('JSON backup downloaded.');
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const imported = JSON.parse(e.target.result);
+          if (!imported.team || !imported.logframe || !imported.reportSchema) {
+            throw new Error('Invalid AGRO-SMART backup structure');
+          }
+          state = imported;
+          saveState();
+          renderAll();
+          showToast('Backup restored successfully!');
+        } catch (err) {
+          showToast('Failed to restore backup: Invalid JSON file.', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function confirmResetDemo() {
+      showConfirm('Reset Sample Data', 'Restore default AGRO-SMART Amibara sample data? Any unsaved changes not backed up will be replaced.', () => {
+        localStorage.removeItem(STORAGE_KEY);
+        state = loadState();
+        saveState();
+        renderAll();
+        showToast('Reset to AGRO-SMART default data.', 'info');
+      });
+    }
+
+    // =========================================================================
+    // MASTER RENDER & INITIALIZATION
+    // =========================================================================
+    function renderAll() {
+      populateStaffDropdowns();
+      renderDashboard();
+      renderTasks();
+      renderDynamicReportForm();
+      renderSchemaBuilder();
+      renderCompiler();
+      renderLogframe();
+      renderTeam();
+      lucide.createIcons();
+    }
+
+    window.onload = function() {
+      switchViewRole(state.viewRole || 'PM');
+      switchTab(state.activeTab || 'dashboard');
+    };
+  </script>
+<script>
+(function() {
+  const CLOUD_URL = "https://script.google.com/macros/s/AKfycbwkcDfgDADVTK7E6AC3cPM51YAG0M2Ja1dOVIuA1uSqtQC3NXLgPfRpRptnNw4F_CPn5Q/exec";
+
+  function collectAllInputs() {
+    const data = {};
+    document.querySelectorAll("input, select, textarea").forEach(el => {
+      const key = el.name || el.id || el.placeholder || el.getAttribute("aria-label");
+      if (key && el.value !== undefined && el.value !== "") {
+        data[key] = el.value;
+      }
+    });
+    return data;
+  }
+
+  function pushToSheet(actionType) {
+    const payload = {
+      type: actionType || "report",
+      timestamp: new Date().toISOString(),
+      data: collectAllInputs()
+    };
+    fetch(CLOUD_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    }).catch(() => {});
+  }
+
+  document.addEventListener("click", function(e) {
+    const btn = e.target.closest("button, [role='button'], input[type='submit']");
+    if (!btn) return;
+    const txt = (btn.innerText || btn.value || "").toLowerCase();
+    if (txt.includes("submit") || txt.includes("save") || txt.includes("add") || txt.includes("send")) {
+      setTimeout(() => pushToSheet("submit"), 100);
+    }
+  }, true);
+})();
+</script>
+</body>
+</html>
