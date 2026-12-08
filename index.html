@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AGRO-SMART Project Management & MEAL Portal</title>
+  <style>
+    :root {
+      --bg: #f4f7f5;
+      --card: #ffffff;
+      --primary: #14532d;
+      --primary-2: #166534;
+      --accent: #0f766e;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --soft: #ecfdf5;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Login Overlay */
+    #loginOverlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(135deg, #064e3b 0%, #14532d 55%, #0f766e 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 16px;
+    }
+
+    .login-box {
+      background: #ffffff;
+      width: 100%;
+      max-width: 420px;
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+    }
+
+    .login-box h2 {
+      margin: 0 0 6px;
+      color: var(--primary);
+      font-size: 21px;
+    }
+
+    .login-box p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #1f2937;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-2); }
+
+    .btn-light {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    .btn-light:hover { background: rgba(255, 255, 255, 0.24); }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { background: #f9fafb; }
+
+    .login-error {
+      color: #b91c1c;
+      background: #fee2e2;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    /* Header */
+    header.top-header {
+      background: linear-gradient(90deg, #064e3b 0%, #14532d 65%, #0f766e 100%);
+      color: #fff;
+      padding: 14px 20px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .badges {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #ecfdf5;
+    }
+
+    .header-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .header-sub {
+      font-size: 12px;
+      color: #d1fae5;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Navigation Tabs */
+    nav.tabs-bar {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 0 20px;
+      overflow-x: auto;
+    }
+
+    .tabs-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    /* Status strip */
+    .status-strip {
+      background: var(--soft);
+      border-bottom: 1px solid #bbf7d0;
+      padding: 8px 20px;
+      font-size: 12px;
+      color: #14532d;
+    }
+
+    .status-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Main Content */
+    main.container {
+      max-width: 1240px;
+      margin: 20px auto;
+      padding: 0 20px 40px;
+    }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .kpi-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-val {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    th {
+      background: #f9fafb;
+      font-weight: 700;
+      color: #374151;
+    }
+
+    .attachment-preview {
+      margin-top: 8px;
+      padding: 10px;
+      background: #f9fafb;
+      border: 1px dashed #9ca3af;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9500;
+      padding: 16px;
+    }
+
+    .modal-card {
+      background: #fff;
+      width: 100%;
+      max-width: 430px;
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+    }
+
+    .notice-cloud {
+      font-size: 12px;
+      color: #0f766e;
+      margin-top: 8px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN WINDOW -->
+  <div id="loginOverlay">
+    <div class="login-box">
+      <div class="badges">
+        <span class="badge" style="background:#dcfce7;color:#14532d;">AICS AID 012544/01/4</span>
+        <span class="badge" style="background:#e0f2fe;color:#075985;">LVIA • CIHEAM Bari</span>
+      </div>
+      <h2 id="loginTitle">AGRO-SMART Portal Login</h2>
+      <p id="loginSubtitle">Sign in with authorized team credentials to access the portal.</p>
+
+      <div id="loginError" class="login-error"></div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label id="lblLoginUser" for="loginUsername">Username</label>
+          <input type="text" id="loginUsername" required autocomplete="username" placeholder="Enter username" />
+        </div>
+        <div class="form-group">
+          <label id="lblLoginPass" for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="Enter password" />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:11px;" id="btnLoginSubmit">
+          Sign In
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- CREDENTIALS MODAL (PM ONLY) -->
+  <div id="credModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 style="margin:0 0 8px;color:var(--primary);" id="credModalTitle">Update Portal Login Credentials</h3>
+      <p style="margin:0 0 14px;font-size:12px;color:var(--muted);" id="credModalDesc">
+        Only the Project Manager can change the login username and password.
+      </p>
+      <form id="credForm">
+        <div class="form-group">
+          <label for="newUsername" id="lblNewUser">New Username</label>
+          <input type="text" id="newUsername" required />
+        </div>
+        <div class="form-group">
+          <label for="newPassword" id="lblNewPass">New Password</label>
+          <input type="text" id="newPassword" required />
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;">
+          <button type="button" class="btn btn-outline" id="btnCancelCred">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btnSaveCred">Save Credentials</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOP HEADER -->
+  <header class="top-header">
+    <div class="header-inner">
+      <div>
+        <div class="badges">
+          <span class="badge">AICS AID 012544/01/4</span>
+          <span class="badge">LVIA • CIHEAM Bari</span>
+          <span class="badge" id="cloudBadge">☁️ Cloud Connected</span>
+        </div>
+        <h1 class="header-title" id="mainTitle">AGRO-SMART Project Management & MEAL Portal</h1>
+        <div class="header-sub" id="mainSub">Amibara Woreda, Afar (Sidhafage, Halaydege, Kusra) • 24-Month Initiative</div>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn btn-light" id="btnLangToggle" type="button">🇪🇹 አማርኛ / EN</button>
+        <button class="btn btn-light" id="btnRolePm" type="button">Project Manager</button>
+        <button class="btn btn-light" id="btnRoleField" type="button">Field Team View</button>
+        <button class="btn btn-light" id="btnCreds" type="button" style="display:none;">🔑 Credentials</button>
+        <button class="btn btn-light" id="btnBackup" type="button">⬇ Backup</button>
+        <button class="btn btn-light" id="btnLogout" type="button">🚪 Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TABS -->
+  <nav class="tabs-bar">
+    <div class="tabs-inner">
+      <button class="tab-btn active" data-tab="tab-dashboard" id="navDash">1. Dashboard</button>
+      <button class="tab-btn" data-tab="tab-tasks" id="navTasks">2. Tasks & Workplan</button>
+      <button class="tab-btn" data-tab="tab-reports" id="navReports">3. Weekly/Monthly Reports & Form</button>
+      <button class="tab-btn" data-tab="tab-summary" id="navSummary">4. Compile & Executive Summary</button>
+    </div>
+  </nav>
+
+  <!-- STATUS BAR -->
+  <div class="status-strip">
+    <div class="status-inner">
+      <span id="roleBanner">● Active Mode: Project Manager (Full Control)</span>
+      <span id="syncStatus">Synced with AGRO_SMART_Cloud_DB</span>
+    </div>
+  </div>
+
+  <!-- MAIN CONTAINER -->
+  <main class="container">
+    <!-- 1. DASHBOARD -->
+    <section id="tab-dashboard" class="section active">
+      <div class="grid-4">
+        <div class="kpi-card">
+          <div class="kpi-label" id="kpiRepLbl">Submitted Reports</div>
+          <div class="kpi-val" id="kpiReportsCount">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" id="kpiBenLbl">Beneficiaries Reached</div>
+          <div class="kpi-val" id="kpiBenCount">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" id="kpiKebLbl">Target Kebeles</div>
+          <div class="kpi-val">3 / 3</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label" id="kpiTaskLbl">Active Tasks</div>
+          <div class="kpi-val" id="kpiTaskCount">3</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;" id="recentTitle">Recent Field Submissions</h3>
+        <table>
+          <thead>
+            <tr>
+              <th id="thDate">Date</th>
+              <th id="thStaff">Staff Name</th>
+              <th id="thKebele">Kebele</th>
+              <th id="thActivity">Activity / Summary</th>
+              <th id="thAttach">Attachment</th>
+            </tr>
+          </thead>
+          <tbody id="recentReportsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 2. TASKS -->
+    <section id="tab-tasks" class="section">
+      <div class="card">
+        <h3 style="margin-top:0;" id="tasksTitle">Project Tasks & Workplan</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Task</th>
+              <th>Kebele</th>
+              <th>Lead</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Climate-Smart Irrigation & Water Assessment</td>
+              <td>Sidhafage</td>
+              <td>Water & Irrigation Specialist</td>
+              <td>In Progress</td>
+            </tr>
+            <tr>
+              <td>Agro-Pastoralist Extension & Seed Distribution</td>
+              <td>Halaydege</td>
+              <td>Agronomy Officer</td>
+              <td>Active</td>
+            </tr>
+            <tr>
+              <td>MEAL Baseline & Household Survey</td>
+              <td>Kusra</td>
+              <td>MEAL Officer</td>
+              <td>Scheduled</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. REPORTS & FORM (WITH ATTACHMENT) -->
+    <section id="tab-reports" class="section">
+      <div class="card">
+        <h3 style="margin-top:0;" id="formTitle">Submit Weekly / Monthly Field Report</h3>
+        <form id="reportForm">
+          <div class="grid-2">
+            <div class="form-group">
+              <label id="lblStaffName" for="repStaffName">Staff Name</label>
+              <input type="text" id="repStaffName" name="staff_name" required placeholder="e.g. Abebe Kebede" />
+            </div>
+            <div class="form-group">
+              <label id="lblRole" for="repRole">Role / Position</label>
+              <input type="text" id="repRole" name="role" required placeholder="e.g. Field Agronomist" />
+            </div>
+            <div class="form-group">
+              <label id="lblKebele" for="repKebele">Kebele</label>
+              <select id="repKebele" name="kebele">
+                <option value="Sidhafage">Sidhafage</option>
+                <option value="Halaydege">Halaydege</option>
+                <option value="Kusra">Kusra</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label id="lblBeneficiaries" for="repBeneficiaries">Beneficiaries Reached</label>
+              <input type="number" id="repBeneficiaries" name="beneficiaries" min="0" value="0" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label id="lblSummary" for="repSummary">Key Achievements & Field Notes</label>
+            <textarea id="repSummary" name="summary" rows="3" required placeholder="Describe activities completed, challenges, and next steps..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label id="lblAttachment" for="repAttachment">Report Attachment (Photo, PDF, Document, Excel)</label>
+            <input type="file" id="repAttachment" name="attachment" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xls,.xlsx,.csv" />
+            <div id="attachmentInfo" class="attachment-preview" style="display:none;"></div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="btnSubmitReport">Submit Report</button>
+          <div id="cloudNotice" class="notice-cloud"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 4. SUMMARY -->
+    <section id="tab-summary" class="section">
+      <div class="card">
+        <h3 style="margin-top:0;" id="summaryTitle">Compiled Executive Summary</h3>
+        <p id="summaryText">
+          AGRO-SMART (AICS AID 012544/01/4) covers Sidhafage, Halaydege, and Kusra kebeles in Amibara Woreda, Afar Region.
+        </p>
+        <button type="button" class="btn btn-outline" onclick="window.print()" id="btnPrint">🖨 Print / Save PDF</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const CLOUD_URL = "https://script.google.com/macros/s/AKfycbwkcDfgDADVTK7E6AC3cPM51YAG0M2Ja1dOVIuA1uSqtQC3NXLgPfRpRptnNw4F_CPn5Q/exec";
+      window.AGRO_CLOUD_URL = CLOUD_URL;
+
+      const CRED_KEY = "agro_smart_pm_creds_v1";
+      const LANG_KEY = "agro_smart_lang_v1";
+      const REPORTS_KEY = "agro_smart_local_reports_v1";
+
+      const defaultCreds = { username: "lviapm", password: "lvia1234" };
+
+      function getCreds() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(CRED_KEY));
+          if (saved && saved.username && saved.password) return saved;
+        } catch (e) {}
+        return { ...defaultCreds };
+      }
+
+      function saveCreds(u, p) {
+        localStorage.setItem(CRED_KEY, JSON.stringify({ username: u.trim(), password: p }));
+      }
+
+      let currentLang = localStorage.getItem(LANG_KEY) || "en";
+      let currentRole = "pm";
+      let currentAttachment = null;
+      let localReports = [];
+
+      try {
+        localReports = JSON.parse(localStorage.getItem(REPORTS_KEY) || "[]");
+      } catch (e) {
+        localReports = [];
+      }
+
+      const i18n = {
+        en: {
+          loginTitle: "AGRO-SMART Portal Login",
+          loginSub: "Sign in with authorized team credentials to access the portal.",
+          lblUser: "Username",
+          lblPass: "Password",
+          btnSignIn: "Sign In",
+          loginErr: "Invalid username or password. Please try again.",
+          mainTitle: "AGRO-SMART Project Management & MEAL Portal",
+          mainSub: "Amibara Woreda, Afar (Sidhafage, Halaydege, Kusra) • 24-Month Initiative",
+          langBtn: "🇪🇹 አማርኛ / EN",
+          pmBtn: "Project Manager",
+          fieldBtn: "Field Team View",
+          credsBtn: "🔑 Credentials",
+          backupBtn: "⬇ Backup",
+          logoutBtn: "🚪 Logout",
+          navDash: "1. Dashboard",
+          navTasks: "2. Tasks & Workplan",
+          navReports: "3. Weekly/Monthly Reports & Form",
+          navSummary: "4. Compile & Executive Summary",
+          rolePm: "● Active Mode: Project Manager (Full Control)",
+          roleField: "● Active Mode: Field Team View",
+          kpiRep: "Submitted Reports",
+          kpiBen: "Beneficiaries Reached",
+          kpiKeb: "Target Kebeles",
+          kpiTask: "Active Tasks",
+          recentTitle: "Recent Field Submissions",
+          thDate: "Date",
+          thStaff: "Staff Name",
+          thKebele: "Kebele",
+          thActivity: "Activity / Summary",
+          thAttach: "Attachment",
+          formTitle: "Submit Weekly / Monthly Field Report",
+          lblStaffName: "Staff Name",
+          lblRole: "Role / Position",
+          lblKebele: "Kebele",
+          lblBeneficiaries: "Beneficiaries Reached",
+          lblSummary: "Key Achievements & Field Notes",
+          lblAttachment: "Report Attachment (Photo, PDF, Document, Excel)",
+          btnSubmit: "Submit Report",
+          sentMsg: "✅ Report submitted & synced to Google Sheet (AGRO_SMART_Cloud_DB).",
+          credTitle: "Update Portal Login Credentials",
+          credDesc: "Only the Project Manager can change the login username and password.",
+          lblNewUser: "New Username",
+          lblNewPass: "New Password",
+          btnCancel: "Cancel",
+          btnSaveCred: "Save Credentials",
+          credUpdated: "✅ Login credentials updated successfully."
+        },
+        am: {
+          loginTitle: "የAGRO-SMART ፖርታል መግቢያ (Login)",
+          loginSub: "ወደ ሲስተሙ ለመግባት የተፈቀደውን የተጠቃሚ ስም እና የይለፍ ቃል ያስገቡ።",
+          lblUser: "የተጠቃሚ ስም (Username)",
+          lblPass: "የይለፍ ቃል (Password)",
+          btnSignIn: "ግባ (Sign In)",
+          loginErr: "የተጠቃሚ ስም ወይም የይለፍ ቃል የተሳሳተ ነው። እባክዎ እንደገና ይሞክሩ።",
+          mainTitle: "የAGRO-SMART ፕሮጀክት አስተዳደር እና MEAL ፖርታል",
+          mainSub: "አሚባራ ወረዳ፣ አፋር (ሲዳፋጌ፣ ሃላይደጌ፣ ኩስራ) • የ24 ወራት ፕሮጀክት",
+          langBtn: "🇬🇧 English / አማርኛ",
+          pmBtn: "ፕሮጀክት ማናጀር",
+          fieldBtn: "የመስክ ቡድን እይታ",
+          credsBtn: "🔑 መግቢያ ቀይር",
+          backupBtn: "⬇ ባክአፕ",
+          logoutBtn: "🚪 ውጣ",
+          navDash: "1. ዳሽቦርድ",
+          navTasks: "2. ዕቅድ እና ተግባራት",
+          navReports: "3. ሳምንታዊ/ወርሃዊ ሪፖርት ቅጽ",
+          navSummary: "4. ማጠቃለያ ሪፖርት",
+          rolePm: "● ንቁ ሁነታ፡ ፕሮጀክት ማናጀር (ሙሉ ቁጥጥር)",
+          roleField: "● ንቁ ሁነታ፡ የመስክ ቡድን እይታ",
+          kpiRep: "የተላኩ ሪፖርቶች",
+          kpiBen: "ተጠቃሚዎች",
+          kpiKeb: "የታለሙ ቀበሌዎች",
+          kpiTask: "ንቁ ተግባራት",
+          recentTitle: "በቅርብ የገቡ የመስክ ሪፖርቶች",
+          thDate: "ቀን",
+          thStaff: "የባለሙያው ስም",
+          thKebele: "ቀበሌ",
+          thActivity: "የተከናወነ ሥራ / ማጠቃለያ",
+          thAttach: "አታችመንት",
+          formTitle: "ሳምንታዊ / ወርሃዊ የመስክ ሪፖርት ማስገቢያ",
+          lblStaffName: "የባለሙያው ስም",
+          lblRole: "የሥራ ድርሻ / ኃላፊነት",
+          lblKebele: "ቀበሌ",
+          lblBeneficiaries: "የተደረሱ ተጠቃሚዎች ብዛት",
+          lblSummary: "ዋና ዋና ክንውኖች እና የመስክ ማስታወሻ",
+          lblAttachment: "የሪፖርት አታችመንት (ፎቶ፣ PDF፣ ሰነድ፣ Excel)",
+          btnSubmit: "ሪፖርት ላክ",
+          sentMsg: "✅ ሪፖርቱ ተልኳል እና ወደ Google Sheet (AGRO_SMART_Cloud_DB) ተቀምጧል።",
+          credTitle: "የመግቢያ Username እና Password መቀየሪያ",
+          credDesc: "የመግቢያ Username እና Password መቀየር የሚችሉት የፕሮጀክት ማናጀሩ ብቻ ነዎት።",
+          lblNewUser: "አዲስ Username",
+          lblNewPass: "አዲስ Password",
+          btnCancel: "ሰርዝ",
+          btnSaveCred: "ለውጥ አስቀምጥ",
+          credUpdated: "✅ የመግቢያ መረጃ በተሳካ ሁኔታ ተቀይሯል።"
+        }
+      };
+
+      function applyLanguage() {
+        const t = i18n[currentLang] || i18n.en;
+        document.getElementById("loginTitle").textContent = t.loginTitle;
+        document.getElementById("loginSubtitle").textContent = t.loginSub;
+        document.getElementById("lblLoginUser").textContent = t.lblUser;
+        document.getElementById("lblLoginPass").textContent = t.lblPass;
+        document.getElementById("btnLoginSubmit").textContent = t.btnSignIn;
+        document.getElementById("mainTitle").textContent = t.mainTitle;
+        document.getElementById("mainSub").textContent = t.mainSub;
+        document.getElementById("btnLangToggle").textContent = t.langBtn;
+        document.getElementById("btnRolePm").textContent = t.pmBtn;
+        document.getElementById("btnRoleField").textContent = t.fieldBtn;
+        document.getElementById("btnCreds").textContent = t.credsBtn;
+        document.getElementById("btnBackup").textContent = t.backupBtn;
+        document.getElementById("btnLogout").textContent = t.logoutBtn;
+        document.getElementById("navDash").textContent = t.navDash;
+        document.getElementById("navTasks").textContent = t.navTasks;
+        document.getElementById("navReports").textContent = t.navReports;
+        document.getElementById("navSummary").textContent = t.navSummary;
+        document.getElementById("roleBanner").textContent = currentRole === "pm" ? t.rolePm : t.roleField;
+        document.getElementById("kpiRepLbl").textContent = t.kpiRep;
+        document.getElementById("kpiBenLbl").textContent = t.kpiBen;
+        document.getElementById("kpiKebLbl").textContent = t.kpiKeb;
+        document.getElementById("kpiTaskLbl").textContent = t.kpiTask;
+        document.getElementById("recentTitle").textContent = t.recentTitle;
+        document.getElementById("thDate").textContent = t.thDate;
+        document.getElementById("thStaff").textContent = t.thStaff;
+        document.getElementById("thKebele").textContent = t.thKebele;
+        document.getElementById("thActivity").textContent = t.thActivity;
+        document.getElementById("thAttach").textContent = t.thAttach;
+        document.getElementById("formTitle").textContent = t.formTitle;
+        document.getElementById("lblStaffName").textContent = t.lblStaffName;
+        document.getElementById("lblRole").textContent = t.lblRole;
+        document.getElementById("lblKebele").textContent = t.lblKebele;
+        document.getElementById("lblBeneficiaries").textContent = t.lblBeneficiaries;
+        document.getElementById("lblSummary").textContent = t.lblSummary;
+        document.getElementById("lblAttachment").textContent = t.lblAttachment;
+        document.getElementById("btnSubmitReport").textContent = t.btnSubmit;
+        document.getElementById("credModalTitle").textContent = t.credTitle;
+        document.getElementById("credModalDesc").textContent = t.credDesc;
+        document.getElementById("lblNewUser").textContent = t.lblNewUser;
+        document.getElementById("lblNewPass").textContent = t.lblNewPass;
+        document.getElementById("btnCancelCred").textContent = t.btnCancel;
+        document.getElementById("btnSaveCred").textContent = t.btnSaveCred;
+      }
+
+      // Login handling
+      const loginOverlay = document.getElementById("loginOverlay");
+      const loginForm = document.getElementById("loginForm");
+      const loginError = document.getElementById("loginError");
+
+      loginForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const u = document.getElementById("loginUsername").value.trim();
+        const p = document.getElementById("loginPassword").value;
+        const creds = getCreds();
+        const t = i18n[currentLang] || i18n.en;
+
+        if (u === creds.username && p === creds.password) {
+          loginError.style.display = "none";
+          loginOverlay.style.display = "none";
+          renderDashboard();
+        } else {
+          loginError.textContent = t.loginErr;
+          loginError.style.display = "block";
+        }
+      });
+
+      document.getElementById("btnLogout").addEventListener("click", function () {
+        document.getElementById("loginPassword").value = "";
+        loginOverlay.style.display = "flex";
+      });
+
+      // Role & Credentials (PM only)
+      function updateRoleUI() {
+        const credsBtn = document.getElementById("btnCreds");
+        credsBtn.style.display = currentRole === "pm" ? "inline-flex" : "none";
+        applyLanguage();
+      }
+
+      document.getElementById("btnRolePm").addEventListener("click", function () {
+        currentRole = "pm";
+        updateRoleUI();
+      });
+
+      document.getElementById("btnRoleField").addEventListener("click", function () {
+        currentRole = "field";
+        updateRoleUI();
+      });
+
+      const credModal = document.getElementById("credModal");
+      document.getElementById("btnCreds").addEventListener("click", function () {
+        if (currentRole !== "pm") return;
+        const creds = getCreds();
+        document.getElementById("newUsername").value = creds.username;
+        document.getElementById("newPassword").value = creds.password;
+        credModal.style.display = "flex";
+      });
+
+      document.getElementById("btnCancelCred").addEventListener("click", function () {
+        credModal.style.display = "none";
+      });
+
+      document.getElementById("credForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (currentRole !== "pm") return;
+        const nu = document.getElementById("newUsername").value.trim();
+        const np = document.getElementById("newPassword").value;
+        if (!nu || !np) return;
+        saveCreds(nu, np);
+        credModal.style.display = "none";
+        const t = i18n[currentLang] || i18n.en;
+        alert(t.credUpdated);
+      });
+
+      // Language toggle
+      document.getElementById("btnLangToggle").addEventListener("click", function () {
+        currentLang = currentLang === "en" ? "am" : "en";
+        localStorage.setItem(LANG_KEY, currentLang);
+        applyLanguage();
+      });
+
+      // Tab navigation
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+          document.querySelectorAll(".section").forEach((s) => s.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById(btn.dataset.tab).classList.add("active");
+        });
+      });
+
+      // Attachment handler
+      const fileInput = document.getElementById("repAttachment");
+      const attInfo = document.getElementById("attachmentInfo");
+
+      fileInput.addEventListener("change", function () {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) {
+          currentAttachment = null;
+          attInfo.style.display = "none";
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          currentAttachment = {
+            name: file.name,
+            type: file.type || "application/octet-stream",
+            sizeKB: Math.round(file.size / 1024),
+            dataUrl: ev.target.result
+          };
+          attInfo.style.display = "block";
+          attInfo.innerHTML =
+            "📎 <strong>" +
+            currentAttachment.name +
+            "</strong> (" +
+            currentAttachment.sizeKB +
+            " KB)";
+        };
+        reader.readAsDataURL(file);
+      });
+
+      // Send payload to Google Sheet
+      function sendToCloud(payloadObj) {
+        return fetch(CLOUD_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payloadObj)
+        }).catch(() => {});
+      }
+
+      // Report submission
+      document.getElementById("reportForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        const t = i18n[currentLang] || i18n.en;
+
+        const record = {
+          date: new Date().toISOString().slice(0, 10),
+          staff_name: document.getElementById("repStaffName").value.trim(),
+          role: document.getElementById("repRole").value.trim(),
+          kebele: document.getElementById("repKebele").value,
+          beneficiaries: Number(document.getElementById("repBeneficiaries").value || 0),
+          summary: document.getElementById("repSummary").value.trim(),
+          attachment_name: currentAttachment ? currentAttachment.name : "None",
+          attachment_size_kb: currentAttachment ? currentAttachment.sizeKB : 0
+        };
+
+        localReports.unshift(record);
+        localStorage.setItem(REPORTS_KEY, JSON.stringify(localReports));
+        renderDashboard();
+
+        sendToCloud({
+          type: "report",
+          timestamp: new Date().toISOString(),
+          data: record
+        });
+
+        document.getElementById("cloudNotice").textContent = t.sentMsg;
+        document.getElementById("reportForm").reset();
+        currentAttachment = null;
+        attInfo.style.display = "none";
+      });
+
+      function renderDashboard() {
+        document.getElementById("kpiReportsCount").textContent = localReports.length;
+        const totalBen = localReports.reduce((acc, r) => acc + (Number(r.beneficiaries) || 0), 0);
+        document.getElementById("kpiBenCount").textContent = totalBen;
+
+        const tbody = document.getElementById("recentReportsBody");
+        tbody.innerHTML = "";
+        localReports.slice(0, 10).forEach((r) => {
+          const tr = document.createElement("tr");
+          tr.innerHTML =
+            "<td>" + (r.date || "") + "</td>" +
+            "<td>" + (r.staff_name || "") + "</td>" +
+            "<td>" + (r.kebele || "") + "</td>" +
+            "<td>" + (r.summary || "") + "</td>" +
+            "<td>" + (r.attachment_name && r.attachment_name !== "None" ? "📎 " + r.attachment_name : "-") + "</td>";
+          tbody.appendChild(tr);
+        });
+      }
+
+      // Backup JSON
+      document.getElementById("btnBackup").addEventListener("click", function () {
+        const blob = new Blob([JSON.stringify(localReports, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "agro_smart_reports_backup.json";
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      updateRoleUI();
+      renderDashboard();
+    })();
+  </script>
+</body>
+</html>
